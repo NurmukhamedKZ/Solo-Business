@@ -1,5 +1,3 @@
-from uuid import UUID
-
 import tweepy
 from sqlalchemy.ext.asyncio import AsyncSession
 
