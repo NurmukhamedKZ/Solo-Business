@@ -7,6 +7,7 @@ class MarketerState(TypedDict, total=False):
     project_id: UUID
     project_slug: str
     run_id: UUID
+    target_url: str
     memory_full: str
     ceo_inputs: list[str]
     research: list[dict]

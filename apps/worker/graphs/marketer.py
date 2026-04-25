@@ -55,6 +55,7 @@ async def run_marketer_for_project(*, project_slug: str, target_url: str) -> UUI
         "project_id": proj.id,
         "project_slug": project_slug,
         "run_id": run.id,
+        "target_url": target_url,
         "ceo_inputs": [],
     }
 

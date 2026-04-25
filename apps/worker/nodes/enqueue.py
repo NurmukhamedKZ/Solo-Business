@@ -50,11 +50,12 @@ async def enqueue_node(
     state: MarketerState,
     *,
     db_session: AsyncSession | None = None,
-    target_url: str = "https://example.com",
+    target_url: str | None = None,
 ) -> dict:
+    resolved_url = target_url or state.get("target_url", "https://example.com")
     if db_session is not None:
-        ids = await _do_enqueue(state, db_session, target_url)
+        ids = await _do_enqueue(state, db_session, resolved_url)
     else:
         async with _get_factory()() as s:
-            ids = await _do_enqueue(state, s, target_url)
+            ids = await _do_enqueue(state, s, resolved_url)
     return {"enqueued_draft_ids": ids}
