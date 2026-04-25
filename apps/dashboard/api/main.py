@@ -1,6 +1,6 @@
-from fastapi import Depends, FastAPI
+from fastapi import FastAPI
 
-from apps.dashboard.api.auth import require_bearer
+from apps.dashboard.api.drafts import router as drafts_router
 
 app = FastAPI(title="Solo-Business Dashboard API")
 
@@ -10,7 +10,4 @@ async def health() -> dict:
     return {"ok": True}
 
 
-@app.get("/api/projects/{slug}/drafts", dependencies=[Depends(require_bearer)])
-async def list_drafts(slug: str) -> dict:
-    # Filled in by Task 20
-    return {"drafts": [], "slug": slug}
+app.include_router(drafts_router)
