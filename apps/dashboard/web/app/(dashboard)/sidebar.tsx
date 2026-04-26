@@ -78,7 +78,7 @@ export default function Sidebar() {
   const slug = params.slug;
 
   function isActive(segment: string) {
-    return pathname.includes(`/${segment}`);
+    return pathname.endsWith(`/${segment}`) || pathname.includes(`/${segment}/`);
   }
 
   return (
