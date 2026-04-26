@@ -9,8 +9,9 @@ from apps.shared.db.models import AgentRun, Draft, Project, UtmLink
 
 
 @pytest.fixture
-async def project_and_run(session):
-    p = Project(slug=f"kbtu-{uuid4().hex[:4]}", display_name="K", status="active", channels_active=["x"])
+async def project_and_run(session, test_user):
+    p = Project(slug=f"kbtu-{uuid4().hex[:4]}", display_name="K", status="active",
+                channels_active=["x"], owner_id=test_user.id)
     session.add(p); await session.flush()
     r = AgentRun(project_id=p.id, agent_type="marketer", trigger="cron",
                  status="running", started_at=datetime.now(timezone.utc))

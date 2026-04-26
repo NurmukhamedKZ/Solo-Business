@@ -11,7 +11,7 @@ from apps.shared.db.models import AgentRun, Draft, Project
 
 
 @pytest.fixture
-async def project(session, tmp_path: Path, monkeypatch):
+async def project(session, tmp_path: Path, monkeypatch, test_user):
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
     from apps.shared.config import get_settings
     get_settings.cache_clear()
@@ -24,7 +24,8 @@ async def project(session, tmp_path: Path, monkeypatch):
         "## Content Strategy\n- Pillars: AI tutoring\n"
     )
 
-    p = Project(slug=f"kbtu-{uuid4().hex[:4]}", display_name="K", status="active", channels_active=["x"])
+    p = Project(slug=f"kbtu-{uuid4().hex[:4]}", display_name="K", status="active",
+                channels_active=["x"], owner_id=test_user.id)
     session.add(p); await session.commit()
     return p
 

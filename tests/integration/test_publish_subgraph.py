@@ -10,8 +10,9 @@ from apps.shared.db.models import AgentRun, Draft, Project
 
 
 @pytest.fixture
-async def approved_draft(session):
-    p = Project(slug=f"kbtu-{uuid4().hex[:4]}", display_name="K", status="active", channels_active=["x"])
+async def approved_draft(session, test_user):
+    p = Project(slug=f"kbtu-{uuid4().hex[:4]}", display_name="K", status="active",
+                channels_active=["x"], owner_id=test_user.id)
     session.add(p); await session.flush()
     r = AgentRun(project_id=p.id, agent_type="marketer", trigger="manual",
                  status="success", started_at=datetime.now(timezone.utc))

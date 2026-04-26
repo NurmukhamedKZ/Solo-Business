@@ -1,28 +1,17 @@
 from datetime import datetime, timezone
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
-from httpx import ASGITransport, AsyncClient
 
 from apps.shared.db.models import AgentRun, Click, Draft, Project, UtmLink
 
 
 @pytest.fixture
-async def client(monkeypatch, tmp_path):
-    monkeypatch.setenv("DASHBOARD_AUTH_TOKEN", "secret")
-    monkeypatch.setenv("DATA_DIR", str(tmp_path))
-    from apps.shared.config import get_settings
-    get_settings.cache_clear()
-    from apps.dashboard.api.main import app
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
-        yield c
-    get_settings.cache_clear()
-
-
-@pytest.fixture
-async def analytics_seed(session):
+async def analytics_seed(session, authed_client):
+    me = (await authed_client.get("/api/auth/me")).json()
+    user_id = UUID(me["id"])
     p = Project(slug=f"an-{uuid4().hex[:6]}", display_name="A", status="active",
-                channels_active=["x"], target_url="")
+                channels_active=["x"], target_url="", owner_id=user_id)
     session.add(p)
     await session.flush()
     r = AgentRun(project_id=p.id, agent_type="marketer", trigger="cron",
@@ -47,9 +36,8 @@ async def analytics_seed(session):
     return p
 
 
-async def test_analytics_returns_correct_stats(client, analytics_seed):
-    r = await client.get(f"/api/projects/{analytics_seed.slug}/analytics",
-                         headers={"Authorization": "Bearer secret"})
+async def test_analytics_returns_correct_stats(authed_client, analytics_seed):
+    r = await authed_client.get(f"/api/projects/{analytics_seed.slug}/analytics")
     assert r.status_code == 200
     data = r.json()
     assert data["total_clicks"] == 2
@@ -58,9 +46,8 @@ async def test_analytics_returns_correct_stats(client, analytics_seed):
     assert data["drafts_by_clicks"][0]["clicks"] == 2
 
 
-async def test_list_runs_returns_runs(client, analytics_seed):
-    r = await client.get(f"/api/projects/{analytics_seed.slug}/runs",
-                         headers={"Authorization": "Bearer secret"})
+async def test_list_runs_returns_runs(authed_client, analytics_seed):
+    r = await authed_client.get(f"/api/projects/{analytics_seed.slug}/runs")
     assert r.status_code == 200
     data = r.json()
     assert len(data["runs"]) == 1

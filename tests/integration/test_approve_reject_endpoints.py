@@ -2,30 +2,24 @@ import asyncio
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
-from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 
 from apps.shared.db.models import AgentRun, Draft, Project
 
 
 @pytest.fixture
-async def client(monkeypatch, tmp_path: Path):
-    monkeypatch.setenv("DASHBOARD_AUTH_TOKEN", "s")
+async def pending_draft(session, authed_client, tmp_path, monkeypatch):
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
     from apps.shared.config import get_settings
     get_settings.cache_clear()
-    from apps.dashboard.api.main import app
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
-        yield c
-
-
-@pytest.fixture
-async def pending_draft(session):
+    me = (await authed_client.get("/api/auth/me")).json()
+    user_id = UUID(me["id"])
     slug = f"kbtu-{uuid4().hex[:4]}"
-    p = Project(slug=slug, display_name="K", status="active", channels_active=["x"])
+    p = Project(slug=slug, display_name="K", status="active", channels_active=["x"],
+                owner_id=user_id)
     session.add(p); await session.flush()
     r = AgentRun(project_id=p.id, agent_type="marketer", trigger="cron",
                  status="success", started_at=datetime.now(timezone.utc))
@@ -36,13 +30,12 @@ async def pending_draft(session):
     return d, p.slug
 
 
-async def test_approve_marks_approved_and_schedules_publish(client, pending_draft):
+async def test_approve_marks_approved_and_schedules_publish(authed_client, pending_draft):
     draft, slug = pending_draft
     fake_publish = AsyncMock(return_value="tweet-1")
     with patch("apps.dashboard.api.drafts.publish_approved_draft", fake_publish):
-        r = await client.post(
+        r = await authed_client.post(
             f"/api/projects/{slug}/drafts/{draft.id}/approve",
-            headers={"Authorization": "Bearer s"},
             json={},
         )
     assert r.status_code == 200
@@ -50,12 +43,11 @@ async def test_approve_marks_approved_and_schedules_publish(client, pending_draf
     fake_publish.assert_awaited_once()
 
 
-async def test_approve_with_edits_stores_edited_content(client, pending_draft, session):
+async def test_approve_with_edits_stores_edited_content(authed_client, pending_draft, session):
     draft, slug = pending_draft
     with patch("apps.dashboard.api.drafts.publish_approved_draft", AsyncMock(return_value="t")):
-        r = await client.post(
+        r = await authed_client.post(
             f"/api/projects/{slug}/drafts/{draft.id}/approve",
-            headers={"Authorization": "Bearer s"},
             json={"edited_content": {"body": "edited body"}},
         )
     assert r.status_code == 200
@@ -63,15 +55,14 @@ async def test_approve_with_edits_stores_edited_content(client, pending_draft, s
     assert fresh.edited_content == {"body": "edited body"}
 
 
-async def test_reject_writes_decisions_log(client, pending_draft, tmp_path: Path):
+async def test_reject_writes_decisions_log(authed_client, pending_draft, tmp_path: Path):
     draft, slug = pending_draft
     md = tmp_path / "projects" / slug / "marketer.md"
-    md.parent.mkdir(parents=True)
+    md.parent.mkdir(parents=True, exist_ok=True)
     md.write_text(f"# Marketer Memory: {slug}\n\n## Decisions Log\n")
 
-    r = await client.post(
+    r = await authed_client.post(
         f"/api/projects/{slug}/drafts/{draft.id}/reject",
-        headers={"Authorization": "Bearer s"},
         json={"reason": "too formal"},
     )
     assert r.status_code == 200
