@@ -1,4 +1,4 @@
-from langchain_anthropic import ChatAnthropic
+from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from apps.worker.state import MarketerState
@@ -10,8 +10,8 @@ Honor the Brand & Voice from memory and the chosen hypothesis.
 Output ONLY the tweet text. No quotes, no preamble, no hashtags unless they fit."""
 
 
-def _llm() -> ChatAnthropic:
-    return ChatAnthropic(model="claude-haiku-4-5-20251001", temperature=0.7)
+def _llm() -> ChatOpenAI:
+    return ChatOpenAI(model="gpt-5.4-nano", temperature=0.7)
 
 
 async def _invoke_llm(memory_full: str, topic: str, hypothesis: str):
