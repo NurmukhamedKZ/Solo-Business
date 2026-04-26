@@ -1,0 +1,54 @@
+<h2>Which pages are in scope?</h2>
+<p class="subtitle">The design doc defines 7 pages. Select all that you want in this build.</p>
+
+<div class="options" data-multiselect>
+  <div class="option" data-choice="projects-list" onclick="toggleSelect(this)">
+    <div class="letter">1</div>
+    <div class="content">
+      <h3>/projects — Projects list</h3>
+      <p>All projects with status badges + "Add new project" button</p>
+    </div>
+  </div>
+  <div class="option" data-choice="project-overview" onclick="toggleSelect(this)">
+    <div class="letter">2</div>
+    <div class="content">
+      <h3>/projects/[slug] — Project overview</h3>
+      <p>Summary card: status, last run, pending drafts count, quick links</p>
+    </div>
+  </div>
+  <div class="option" data-choice="queue" onclick="toggleSelect(this)">
+    <div class="letter">3</div>
+    <div class="content">
+      <h3>/projects/[slug]/queue — Draft queue</h3>
+      <p>Already exists — but needs a visual redesign (currently plain)</p>
+    </div>
+  </div>
+  <div class="option" data-choice="memory" onclick="toggleSelect(this)">
+    <div class="letter">4</div>
+    <div class="content">
+      <h3>/projects/[slug]/memory — Markdown editor</h3>
+      <p>Live-edit marketer.md with section navigation sidebar</p>
+    </div>
+  </div>
+  <div class="option" data-choice="analytics" onclick="toggleSelect(this)">
+    <div class="letter">5</div>
+    <div class="content">
+      <h3>/projects/[slug]/analytics — Analytics</h3>
+      <p>UTM click counts, approve/reject ratio per channel</p>
+    </div>
+  </div>
+  <div class="option" data-choice="runs" onclick="toggleSelect(this)">
+    <div class="letter">6</div>
+    <div class="content">
+      <h3>/projects/[slug]/runs — Agent runs</h3>
+      <p>History of cron ticks: status, cost, duration, error log</p>
+    </div>
+  </div>
+  <div class="option" data-choice="onboarding" onclick="toggleSelect(this)">
+    <div class="letter">7</div>
+    <div class="content">
+      <h3>/onboarding/[slug] — Onboarding wizard</h3>
+      <p>4-step wizard: basics → import artifacts → interview → confirm</p>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,58 @@
+<h2>Memory editor style?</h2>
+<p class="subtitle">How do you want to edit marketer.md</p>
+
+<div class="cards">
+
+  <div class="card" data-choice="section-aware" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#0a0a0a;padding:0;overflow:hidden;display:flex;height:170px;font-family:monospace">
+      <div style="width:90px;background:#0d0d0d;border-right:1px solid #1f1f1f;padding:10px 8px;flex-shrink:0;display:flex;flex-direction:column;gap:2px">
+        <div style="color:#555;font-size:8px;margin-bottom:8px;letter-spacing:.08em;text-transform:uppercase">Sections</div>
+        <div style="color:#3b82f6;font-size:9px;background:#1a1a1a;border-radius:3px;padding:3px 6px">Brand & Voice</div>
+        <div style="color:#666;font-size:9px;padding:3px 6px">ICP</div>
+        <div style="color:#666;font-size:9px;padding:3px 6px">Content Strategy</div>
+        <div style="color:#666;font-size:9px;padding:3px 6px">Research Notes</div>
+        <div style="color:#666;font-size:9px;padding:3px 6px">Decisions Log</div>
+        <div style="color:#666;font-size:9px;padding:3px 6px">Performance Log</div>
+      </div>
+      <div style="flex:1;padding:10px;display:flex;flex-direction:column">
+        <div style="color:#888;font-size:9px;margin-bottom:6px">## Brand & Voice</div>
+        <div style="flex:1;background:#111;border:1px solid #1f1f1f;border-radius:4px;padding:8px;color:#ccc;font-size:9px;line-height:1.6">
+          - Tone: casual, friendly, peer-to-peer<br>
+          - Никогда не: formal, corporate<br>
+          - Глоссарий: КБТУ, /start
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:6px">
+          <div style="background:#1a1a1a;border:1px solid #333;border-radius:4px;padding:3px 8px;color:#666;font-size:8px">Cancel</div>
+          <div style="background:#3b82f6;border-radius:4px;padding:3px 8px;color:#fff;font-size:8px">Save section</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Section-aware editor</h3>
+      <p>Left panel lists all H2 sections. Click a section to edit just that part. Save per-section. Safer — you can't accidentally wipe the whole file.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="full-editor" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#0a0a0a;padding:10px;overflow:hidden;display:flex;flex-direction:column;height:170px;font-family:monospace">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="color:#555;font-size:9px">marketer.md</div>
+        <div style="background:#3b82f6;border-radius:4px;padding:3px 8px;color:#fff;font-size:8px">Save</div>
+      </div>
+      <div style="flex:1;background:#111;border:1px solid #1f1f1f;border-radius:4px;padding:8px;color:#ccc;font-size:9px;line-height:1.6;overflow:hidden">
+        <span style="color:#3b82f6"># Marketer Memory: kbtu-bot</span><br><br>
+        <span style="color:#60a5fa">## Brand & Voice</span><br>
+        - Tone: casual, friendly<br>
+        - Никогда не: formal<br><br>
+        <span style="color:#60a5fa">## ICP</span><br>
+        - Кто: студенты КБТУ 18-22<br>
+        - Боли: подбор курсов…
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Full file editor</h3>
+      <p>Single textarea with the entire marketer.md. Markdown syntax highlighted. One save button. Maximum control, maximum risk of overwriting.</p>
+    </div>
+  </div>
+
+</div>
