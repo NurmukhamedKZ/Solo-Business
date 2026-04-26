@@ -17,6 +17,7 @@ class Settings(BaseSettings):
         return re.sub(r"^postgres(?:ql)?://", "postgresql+asyncpg://", v)
 
     anthropic_api_key: str = ""
+    openai_api_key: str = ""
     tavily_api_key: str = ""
 
     x_api_key: str = ""
@@ -24,7 +25,9 @@ class Settings(BaseSettings):
     x_access_token: str = ""
     x_access_token_secret: str = ""
 
-    dashboard_auth_token: str
+    secret_key: str
+    jwt_expire_days: int = 7
+
     active_project_slug: str = "kbtu-bot"
     data_dir: Path = Field(default=Path("./data"))
     shortener_base_url: str = "http://localhost:8000"
