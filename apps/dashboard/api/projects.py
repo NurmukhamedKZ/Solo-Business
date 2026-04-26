@@ -57,34 +57,44 @@ async def list_projects() -> dict:
         projects = (await session.execute(select(Project))).scalars().all()
         result = []
         for p in projects:
-            pending = (await session.execute(
-                select(func.count()).where(Draft.project_id == p.id, Draft.status == "pending")
-            )).scalar_one()
-            published = (await session.execute(
-                select(func.count()).where(Draft.project_id == p.id, Draft.status == "published")
-            )).scalar_one()
-            last_run = (await session.execute(
-                select(func.max(AgentRun.started_at)).where(AgentRun.project_id == p.id)
-            )).scalar_one()
-            result.append({
-                "slug": p.slug,
-                "display_name": p.display_name,
-                "status": p.status,
-                "channels_active": p.channels_active,
-                "target_url": p.target_url,
-                "pending_count": pending,
-                "published_count": published,
-                "last_run_at": last_run.isoformat() if last_run else None,
-            })
+            pending = (
+                await session.execute(
+                    select(func.count()).where(Draft.project_id == p.id, Draft.status == "pending")
+                )
+            ).scalar_one()
+            published = (
+                await session.execute(
+                    select(func.count()).where(
+                        Draft.project_id == p.id, Draft.status == "published"
+                    )
+                )
+            ).scalar_one()
+            last_run = (
+                await session.execute(
+                    select(func.max(AgentRun.started_at)).where(AgentRun.project_id == p.id)
+                )
+            ).scalar_one()
+            result.append(
+                {
+                    "slug": p.slug,
+                    "display_name": p.display_name,
+                    "status": p.status,
+                    "channels_active": p.channels_active,
+                    "target_url": p.target_url,
+                    "pending_count": pending,
+                    "published_count": published,
+                    "last_run_at": last_run.isoformat() if last_run else None,
+                }
+            )
         return {"projects": result}
 
 
 @router.post("")
 async def create_project(body: CreateProjectBody) -> dict:
     async with _get_factory()() as session:
-        existing = (await session.execute(
-            select(Project).where(Project.slug == body.slug)
-        )).scalar_one_or_none()
+        existing = (
+            await session.execute(select(Project).where(Project.slug == body.slug))
+        ).scalar_one_or_none()
         if existing:
             raise HTTPException(409, f"project {body.slug!r} already exists")
         p = Project(

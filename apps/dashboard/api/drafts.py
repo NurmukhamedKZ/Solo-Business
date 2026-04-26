@@ -29,9 +29,7 @@ class RejectBody(BaseModel):
 
 
 async def _get_project(session: AsyncSession, slug: str) -> Project:
-    proj = (await session.execute(
-        select(Project).where(Project.slug == slug)
-    )).scalar_one_or_none()
+    proj = (await session.execute(select(Project).where(Project.slug == slug))).scalar_one_or_none()
     if proj is None:
         raise HTTPException(404, f"project {slug!r} not found")
     return proj
@@ -59,7 +57,10 @@ async def list_drafts(slug: str) -> dict:
 
 @router.post("/drafts/{draft_id}/approve")
 async def approve_draft(
-    slug: str, draft_id: UUID, body: ApproveBody, bg: BackgroundTasks,
+    slug: str,
+    draft_id: UUID,
+    body: ApproveBody,
+    bg: BackgroundTasks,
 ) -> dict:
     async with _get_factory()() as session:
         await _get_project(session, slug)

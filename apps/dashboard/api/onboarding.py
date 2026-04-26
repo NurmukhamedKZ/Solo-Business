@@ -18,9 +18,9 @@ class ConfirmBody(BaseModel):
 @router.post("/{slug}/onboarding/confirm")
 async def confirm_onboarding(slug: str, body: ConfirmBody) -> dict:
     async with _get_factory()() as session:
-        proj = (await session.execute(
-            select(Project).where(Project.slug == slug)
-        )).scalar_one_or_none()
+        proj = (
+            await session.execute(select(Project).where(Project.slug == slug))
+        ).scalar_one_or_none()
         if proj is None:
             raise HTTPException(404, f"project {slug!r} not found")
         proj.status = "active"

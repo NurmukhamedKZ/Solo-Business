@@ -1,13 +1,12 @@
 from fastapi import FastAPI
 
-from apps.dashboard.api.drafts import router as drafts_router
-from apps.dashboard.api.projects import router as projects_router
-from apps.dashboard.api.shortener import router as shortener_router
-
 from apps.dashboard.api.analytics_router import router as analytics_router
+from apps.dashboard.api.drafts import router as drafts_router
 from apps.dashboard.api.memory import router as memory_router
-from apps.dashboard.api.runs import router as runs_router
 from apps.dashboard.api.onboarding import router as onboarding_router
+from apps.dashboard.api.projects import router as projects_router
+from apps.dashboard.api.runs import router as runs_router
+from apps.dashboard.api.shortener import router as shortener_router
 
 app = FastAPI(title="Solo-Business Dashboard API")
 
