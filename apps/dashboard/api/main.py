@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from apps.dashboard.api.analytics_router import router as analytics_router
+from apps.dashboard.api.auth_router import router as auth_router
 from apps.dashboard.api.drafts import router as drafts_router
 from apps.dashboard.api.memory import router as memory_router
 from apps.dashboard.api.onboarding import router as onboarding_router
@@ -16,6 +17,7 @@ async def health() -> dict:
     return {"ok": True}
 
 
+app.include_router(auth_router)
 app.include_router(projects_router)
 app.include_router(drafts_router)
 app.include_router(memory_router)
