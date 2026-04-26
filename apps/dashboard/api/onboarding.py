@@ -2,12 +2,12 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import select
 
-from apps.dashboard.api.auth import require_bearer
+from apps.dashboard.api.auth import require_user
 from apps.shared.config import get_settings
 from apps.shared.db.models import Project
 from apps.shared.db.session import _get_factory
 
-router = APIRouter(prefix="/api/projects", dependencies=[Depends(require_bearer)])
+router = APIRouter(prefix="/api/projects", dependencies=[Depends(require_user)])
 
 
 class ConfirmBody(BaseModel):

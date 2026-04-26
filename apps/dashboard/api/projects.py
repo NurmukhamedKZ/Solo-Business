@@ -4,12 +4,12 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import func, select
 
-from apps.dashboard.api.auth import require_bearer
+from apps.dashboard.api.auth import require_user
 from apps.shared.config import get_settings
 from apps.shared.db.models import AgentRun, Draft, Project
 from apps.shared.db.session import _get_factory
 
-router = APIRouter(prefix="/api/projects", dependencies=[Depends(require_bearer)])
+router = APIRouter(prefix="/api/projects", dependencies=[Depends(require_user)])
 
 _MARKETER_TEMPLATE = """\
 # Marketer Memory: {slug}

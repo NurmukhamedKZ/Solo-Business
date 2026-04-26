@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from apps.dashboard.api.auth import require_bearer
+from apps.dashboard.api.auth import require_user
 from apps.worker.graphs.publish import publish_approved_draft
 from apps.worker.mcp_client import MemoryStore
 from apps.worker.mcp_client import approve as approve_db
@@ -17,7 +17,7 @@ from apps.shared.db.models import Draft, Project
 from apps.shared.db.session import _get_factory
 
 
-router = APIRouter(prefix="/api/projects/{slug}", dependencies=[Depends(require_bearer)])
+router = APIRouter(prefix="/api/projects/{slug}", dependencies=[Depends(require_user)])
 
 
 class ApproveBody(BaseModel):

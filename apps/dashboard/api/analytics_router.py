@@ -1,11 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func, select
 
-from apps.dashboard.api.auth import require_bearer
+from apps.dashboard.api.auth import require_user
 from apps.shared.db.models import AgentRun, Click, Draft, Project, UtmLink
 from apps.shared.db.session import _get_factory
 
-router = APIRouter(prefix="/api/projects", dependencies=[Depends(require_bearer)])
+router = APIRouter(prefix="/api/projects", dependencies=[Depends(require_user)])
 
 
 @router.get("/{slug}/analytics")
