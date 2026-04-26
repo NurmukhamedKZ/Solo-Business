@@ -5,9 +5,8 @@ import structlog
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
 
-from apps.worker.graphs.marketer import run_marketer_for_project
 from apps.shared.config import get_settings
-
+from apps.worker.graphs.marketer import run_marketer_for_project
 
 log = structlog.get_logger()
 

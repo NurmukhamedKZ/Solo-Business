@@ -1,22 +1,20 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from apps.worker.mcp_client import create_short, enqueue_draft
-from apps.worker.state import MarketerState
 from apps.shared.config import get_settings
 from apps.shared.db.session import _get_factory
+from apps.worker.mcp_client import create_short, enqueue_draft
+from apps.worker.state import MarketerState
 
 
 def _campaign_tag() -> str:
-    return f"w{datetime.now(timezone.utc).isocalendar().week:02d}"
+    return f"w{datetime.now(UTC).isocalendar().week:02d}"
 
 
-async def _do_enqueue(
-    state: MarketerState, session: AsyncSession, target_url: str
-) -> list:
+async def _do_enqueue(state: MarketerState, session: AsyncSession, target_url: str) -> list:
     out_ids = []
-    if "draft_x" in state and state["draft_x"]:
+    if state.get("draft_x"):
         link = await create_short(
             session,
             project_id=state["project_id"],

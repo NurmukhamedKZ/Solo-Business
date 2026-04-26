@@ -2,15 +2,14 @@
 
 Run: `uv run python -m scripts.bootstrap_kbtu_project`
 """
+
 import asyncio
 
 from sqlalchemy import select
 
-from apps.worker.mcp_client import MemoryStore
 from apps.shared.config import get_settings
 from apps.shared.db.models import Project
 from apps.shared.db.session import _get_factory
-
 
 SLUG = "kbtu-bot"
 DISPLAY = "KBTU Telegram Bot"
@@ -51,13 +50,15 @@ _INITIAL_MD = """# Marketer Memory: kbtu-bot
 async def main():
     s = get_settings()
     async with _get_factory()() as session:
-        existing = (await session.execute(
-            select(Project).where(Project.slug == SLUG)
-        )).scalar_one_or_none()
+        existing = (
+            await session.execute(select(Project).where(Project.slug == SLUG))
+        ).scalar_one_or_none()
         if existing is None:
             project = Project(
-                slug=SLUG, display_name=DISPLAY,
-                status="active", channels_active=["x"],
+                slug=SLUG,
+                display_name=DISPLAY,
+                status="active",
+                channels_active=["x"],
             )
             session.add(project)
             await session.commit()
@@ -65,7 +66,6 @@ async def main():
         else:
             print(f"project {SLUG} already exists")
 
-    store = MemoryStore(data_dir=s.data_dir)
     md_path = s.data_dir / "projects" / SLUG / "marketer.md"
     if not md_path.exists():
         md_path.parent.mkdir(parents=True, exist_ok=True)

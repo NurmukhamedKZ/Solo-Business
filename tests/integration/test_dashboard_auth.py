@@ -8,8 +8,10 @@ from httpx import ASGITransport, AsyncClient
 async def client(monkeypatch):
     monkeypatch.setenv("SECRET_KEY", "test-secret-key-for-testing-only-32chars")
     from apps.shared.config import get_settings
+
     get_settings.cache_clear()
     from apps.dashboard.api.main import app
+
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         yield c
 

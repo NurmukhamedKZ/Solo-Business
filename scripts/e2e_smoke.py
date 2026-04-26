@@ -7,21 +7,23 @@ Prereq:
 
 Run: `uv run python -m scripts.e2e_smoke`
 """
+
 import asyncio
-from datetime import datetime, timezone
+from datetime import datetime
 from unittest.mock import AsyncMock, patch
 
 from sqlalchemy import select
 
+from apps.shared.db.models import AgentRun, Click, Draft, UtmLink
+from apps.shared.db.session import _get_factory
 from apps.worker.graphs.marketer import run_marketer_for_project
 from apps.worker.graphs.publish import publish_approved_draft
 from apps.worker.mcp_client import approve
-from apps.shared.db.models import AgentRun, Click, Draft, UtmLink
-from apps.shared.db.session import _get_factory
 
 
 class _FakeClient:
     """Stand-in tweepy.Client that doesn't hit the network."""
+
     def create_tweet(self, text: str):
         return type("R", (), {"data": {"id": f"tweet-{datetime.now().timestamp()}"}})()
 
@@ -33,15 +35,16 @@ async def main():
     fake_draft = type("M", (), {"content": "smoke tweet body <link>"})()
 
     with (
-        patch("apps.worker.nodes.research.SearchService.search_dedup",
-              AsyncMock(return_value=fake_search)),
-        patch("apps.worker.nodes.strategize._invoke_llm",
-              AsyncMock(return_value=fake_strat)),
-        patch("apps.worker.nodes.draft_x._invoke_llm",
-              AsyncMock(return_value=fake_draft)),
+        patch(
+            "apps.worker.nodes.research.SearchService.search_dedup",
+            AsyncMock(return_value=fake_search),
+        ),
+        patch("apps.worker.nodes.strategize._invoke_llm", AsyncMock(return_value=fake_strat)),
+        patch("apps.worker.nodes.draft_x._invoke_llm", AsyncMock(return_value=fake_draft)),
     ):
         run_id = await run_marketer_for_project(
-            project_slug="kbtu-bot", target_url="https://kbtu.bot",
+            project_slug="kbtu-bot",
+            target_url="https://kbtu.bot",
         )
     print(f"   run_id={run_id}")
 
@@ -78,7 +81,9 @@ async def main():
         assert d.external_id == external_id
         run = await s.get(AgentRun, run_id)
         assert run.status == "success"
-        click = (await s.execute(select(Click).where(Click.utm_link_id == link.id))).scalars().first()
+        click = (
+            (await s.execute(select(Click).where(Click.utm_link_id == link.id))).scalars().first()
+        )
         assert click is not None
     print("\nALL CHECKS PASSED ✓")
 

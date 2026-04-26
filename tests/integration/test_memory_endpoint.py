@@ -9,6 +9,7 @@ from apps.shared.db.models import Project
 async def memory_setup(session, authed_client, tmp_path, monkeypatch):
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
     from apps.shared.config import get_settings
+
     get_settings.cache_clear()
 
     me = (await authed_client.get("/api/auth/me")).json()
@@ -21,8 +22,9 @@ async def memory_setup(session, authed_client, tmp_path, monkeypatch):
         f"# Marketer Memory: {slug}\n\n## Brand & Voice\n- Tone: casual\n"
     )
 
-    p = Project(slug=slug, display_name="Mem", status="active",
-                channels_active=["x"], owner_id=user_id)
+    p = Project(
+        slug=slug, display_name="Mem", status="active", channels_active=["x"], owner_id=user_id
+    )
     session.add(p)
     await session.commit()
 

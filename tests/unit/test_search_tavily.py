@@ -1,5 +1,5 @@
 import hashlib
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock
 from uuid import uuid4
 
 import pytest
@@ -9,9 +9,14 @@ from apps.shared.db.models import Project, ResearchSeen
 
 
 @pytest.fixture
-async def project(session):
-    p = Project(slug=f"t-{uuid4().hex[:4]}", display_name="T",
-                status="active", channels_active=["x"])
+async def project(session, test_user):
+    p = Project(
+        slug=f"t-{uuid4().hex[:4]}",
+        display_name="T",
+        status="active",
+        channels_active=["x"],
+        owner_id=test_user.id,
+    )
     session.add(p)
     await session.commit()
     return p
@@ -19,11 +24,13 @@ async def project(session):
 
 async def test_dedups_already_seen_urls(session, project):
     seen_url = "https://example.com/a"
-    session.add(ResearchSeen(
-        project_id=project.id,
-        url_hash=hashlib.sha256(seen_url.encode()).hexdigest()[:64],
-        url=seen_url,
-    ))
+    session.add(
+        ResearchSeen(
+            project_id=project.id,
+            url_hash=hashlib.sha256(seen_url.encode()).hexdigest()[:64],
+            url=seen_url,
+        )
+    )
     await session.commit()
 
     fake_tavily = AsyncMock()
@@ -51,5 +58,10 @@ async def test_marks_new_urls_as_seen(session, project):
     await svc.search_dedup(session, project_id=project.id, query="q")
 
     from sqlalchemy import select
-    rows = (await session.execute(select(ResearchSeen).where(ResearchSeen.project_id == project.id))).scalars().all()
+
+    rows = (
+        (await session.execute(select(ResearchSeen).where(ResearchSeen.project_id == project.id)))
+        .scalars()
+        .all()
+    )
     assert any(r.url == "https://x.com/c" for r in rows)

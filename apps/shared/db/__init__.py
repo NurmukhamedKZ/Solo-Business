@@ -1,14 +1,14 @@
 from apps.shared.db.models import (
     AgentRun,
-    Click,
+    Base,
     CeoInput,
+    Click,
     Draft,
     Project,
     ResearchSeen,
     UtmLink,
-    Base,
 )
-from apps.shared.db.session import get_session, get_engine
+from apps.shared.db.session import get_engine, get_session
 
 __all__ = [
     "AgentRun",

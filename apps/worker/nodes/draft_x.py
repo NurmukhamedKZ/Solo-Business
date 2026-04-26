@@ -1,11 +1,11 @@
-from langchain_openai import ChatOpenAI
-from langchain_core.messages import HumanMessage, SystemMessage
-from dotenv import load_dotenv
 import os
 
-from apps.worker.state import MarketerState
-from apps.shared.schemas.drafts import XContent
+from dotenv import load_dotenv
+from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_openai import ChatOpenAI
 
+from apps.shared.schemas.drafts import XContent
+from apps.worker.state import MarketerState
 
 load_dotenv()
 
@@ -19,12 +19,14 @@ def _llm() -> ChatOpenAI:
 
 
 async def _invoke_llm(memory_full: str, topic: str, hypothesis: str):
-    msg = HumanMessage(content=(
-        f"## MEMORY\n{memory_full}\n\n"
-        f"## TOPIC\n{topic}\n\n"
-        f"## HYPOTHESIS\n{hypothesis}\n\n"
-        "Write the tweet now."
-    ))
+    msg = HumanMessage(
+        content=(
+            f"## MEMORY\n{memory_full}\n\n"
+            f"## TOPIC\n{topic}\n\n"
+            f"## HYPOTHESIS\n{hypothesis}\n\n"
+            "Write the tweet now."
+        )
+    )
     return await _llm().ainvoke([SystemMessage(content=_SYSTEM), msg])
 
 

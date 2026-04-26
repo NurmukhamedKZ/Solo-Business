@@ -1,5 +1,5 @@
 # tests/integration/test_drafts_endpoint.py
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 import pytest
@@ -12,16 +12,36 @@ async def seed(session, authed_client):
     me = (await authed_client.get("/api/auth/me")).json()
     user_id = UUID(me["id"])
     slug = f"proj-{uuid4().hex[:6]}"
-    p = Project(slug=slug, display_name="K", status="active", channels_active=["x"],
-                owner_id=user_id)
-    session.add(p); await session.flush()
-    r = AgentRun(project_id=p.id, agent_type="marketer", trigger="cron",
-                 status="success", started_at=datetime.now(timezone.utc))
-    session.add(r); await session.flush()
-    d1 = Draft(project_id=p.id, run_id=r.id, channel="x", status="pending",
-               topic="t1", content={"body": "first"})
-    d2 = Draft(project_id=p.id, run_id=r.id, channel="x", status="approved",
-               topic="t2", content={"body": "second"})
+    p = Project(
+        slug=slug, display_name="K", status="active", channels_active=["x"], owner_id=user_id
+    )
+    session.add(p)
+    await session.flush()
+    r = AgentRun(
+        project_id=p.id,
+        agent_type="marketer",
+        trigger="cron",
+        status="success",
+        started_at=datetime.now(UTC),
+    )
+    session.add(r)
+    await session.flush()
+    d1 = Draft(
+        project_id=p.id,
+        run_id=r.id,
+        channel="x",
+        status="pending",
+        topic="t1",
+        content={"body": "first"},
+    )
+    d2 = Draft(
+        project_id=p.id,
+        run_id=r.id,
+        channel="x",
+        status="approved",
+        topic="t2",
+        content={"body": "second"},
+    )
     session.add_all([d1, d2])
     await session.commit()
     return p

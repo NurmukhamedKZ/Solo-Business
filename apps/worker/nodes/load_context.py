@@ -1,6 +1,6 @@
+from apps.shared.config import get_settings
 from apps.worker.mcp_client import MemoryStore
 from apps.worker.state import MarketerState
-from apps.shared.config import get_settings
 
 
 async def load_context_node(state: MarketerState) -> dict:

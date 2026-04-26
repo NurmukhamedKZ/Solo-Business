@@ -4,9 +4,11 @@ Revision ID: 001
 Revises:
 Create Date: 2026-04-26
 """
-from alembic import op
+
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
+
+from alembic import op
 
 revision = "001"
 down_revision = None
@@ -31,7 +33,9 @@ def upgrade() -> None:
     op.create_table(
         "projects",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column("owner_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("users.id"), nullable=False),
+        sa.Column(
+            "owner_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("users.id"), nullable=False
+        ),
         sa.Column("slug", sa.String(64), nullable=False, unique=True),
         sa.Column("display_name", sa.String(128), nullable=False),
         sa.Column("status", sa.String(16), nullable=False, server_default="active"),
@@ -48,7 +52,12 @@ def upgrade() -> None:
     op.create_table(
         "agent_runs",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column("project_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("projects.id"), nullable=False),
+        sa.Column(
+            "project_id",
+            postgresql.UUID(as_uuid=True),
+            sa.ForeignKey("projects.id"),
+            nullable=False,
+        ),
         sa.Column("agent_type", sa.String(32), nullable=False),
         sa.Column("trigger", sa.String(16), nullable=False),
         sa.Column("status", sa.String(16), nullable=False),
@@ -62,8 +71,15 @@ def upgrade() -> None:
     op.create_table(
         "drafts",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column("project_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("projects.id"), nullable=False),
-        sa.Column("run_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("agent_runs.id"), nullable=False),
+        sa.Column(
+            "project_id",
+            postgresql.UUID(as_uuid=True),
+            sa.ForeignKey("projects.id"),
+            nullable=False,
+        ),
+        sa.Column(
+            "run_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("agent_runs.id"), nullable=False
+        ),
         sa.Column("channel", sa.String(16), nullable=False),
         sa.Column("status", sa.String(16), nullable=False, server_default="pending"),
         sa.Column("topic", sa.Text(), nullable=False),
@@ -86,7 +102,12 @@ def upgrade() -> None:
     op.create_table(
         "utm_links",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column("project_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("projects.id"), nullable=False),
+        sa.Column(
+            "project_id",
+            postgresql.UUID(as_uuid=True),
+            sa.ForeignKey("projects.id"),
+            nullable=False,
+        ),
         sa.Column(
             "draft_id",
             postgresql.UUID(as_uuid=True),
@@ -117,7 +138,12 @@ def upgrade() -> None:
     op.create_table(
         "clicks",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column("utm_link_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("utm_links.id"), nullable=False),
+        sa.Column(
+            "utm_link_id",
+            postgresql.UUID(as_uuid=True),
+            sa.ForeignKey("utm_links.id"),
+            nullable=False,
+        ),
         sa.Column(
             "ts",
             sa.DateTime(timezone=True),
@@ -132,11 +158,18 @@ def upgrade() -> None:
     op.create_table(
         "ceo_inputs",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column("project_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("projects.id"), nullable=True),
+        sa.Column(
+            "project_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("projects.id"), nullable=True
+        ),
         sa.Column("source", sa.String(32), nullable=False),
         sa.Column("raw_text", sa.Text(), nullable=True),
         sa.Column("attached_url", sa.Text(), nullable=True),
-        sa.Column("consumed_in_run", postgresql.UUID(as_uuid=True), sa.ForeignKey("agent_runs.id"), nullable=True),
+        sa.Column(
+            "consumed_in_run",
+            postgresql.UUID(as_uuid=True),
+            sa.ForeignKey("agent_runs.id"),
+            nullable=True,
+        ),
         sa.Column(
             "created_at",
             sa.DateTime(timezone=True),
@@ -148,7 +181,12 @@ def upgrade() -> None:
     op.create_table(
         "research_seen",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column("project_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("projects.id"), nullable=False),
+        sa.Column(
+            "project_id",
+            postgresql.UUID(as_uuid=True),
+            sa.ForeignKey("projects.id"),
+            nullable=False,
+        ),
         sa.Column("url_hash", sa.String(64), nullable=False),
         sa.Column("url", sa.Text(), nullable=False),
         sa.Column(

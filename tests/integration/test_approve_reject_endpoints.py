@@ -1,5 +1,5 @@
 import asyncio
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 from uuid import UUID, uuid4
@@ -14,19 +14,35 @@ from apps.shared.db.models import AgentRun, Draft, Project
 async def pending_draft(session, authed_client, tmp_path, monkeypatch):
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
     from apps.shared.config import get_settings
+
     get_settings.cache_clear()
     me = (await authed_client.get("/api/auth/me")).json()
     user_id = UUID(me["id"])
     slug = f"kbtu-{uuid4().hex[:4]}"
-    p = Project(slug=slug, display_name="K", status="active", channels_active=["x"],
-                owner_id=user_id)
-    session.add(p); await session.flush()
-    r = AgentRun(project_id=p.id, agent_type="marketer", trigger="cron",
-                 status="success", started_at=datetime.now(timezone.utc))
-    session.add(r); await session.flush()
-    d = Draft(project_id=p.id, run_id=r.id, channel="x", status="pending",
-              topic="t", content={"body": "hello"})
-    session.add(d); await session.commit()
+    p = Project(
+        slug=slug, display_name="K", status="active", channels_active=["x"], owner_id=user_id
+    )
+    session.add(p)
+    await session.flush()
+    r = AgentRun(
+        project_id=p.id,
+        agent_type="marketer",
+        trigger="cron",
+        status="success",
+        started_at=datetime.now(UTC),
+    )
+    session.add(r)
+    await session.flush()
+    d = Draft(
+        project_id=p.id,
+        run_id=r.id,
+        channel="x",
+        status="pending",
+        topic="t",
+        content={"body": "hello"},
+    )
+    session.add(d)
+    await session.commit()
     return d, p.slug
 
 

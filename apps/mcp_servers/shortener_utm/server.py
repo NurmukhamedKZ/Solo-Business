@@ -1,7 +1,7 @@
 import secrets
 import string
 from datetime import datetime
-from urllib.parse import urlencode, urlparse, urlunparse, parse_qsl
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 from uuid import UUID
 
 from fastmcp import FastMCP
@@ -11,7 +11,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from apps.shared.db.models import Click, UtmLink
 from apps.shared.db.session import _get_factory
-
 
 _ALPHABET = string.ascii_letters + string.digits
 
@@ -61,9 +60,7 @@ async def create_short(
 
 async def get_clicks(session: AsyncSession, utm_link_id: UUID, *, since: datetime) -> int:
     result = await session.execute(
-        select(func.count(Click.id)).where(
-            Click.utm_link_id == utm_link_id, Click.ts >= since
-        )
+        select(func.count(Click.id)).where(Click.utm_link_id == utm_link_id, Click.ts >= since)
     )
     return int(result.scalar() or 0)
 
@@ -74,15 +71,24 @@ mcp = FastMCP("shortener-utm")
 
 @mcp.tool
 async def mcp_create_short(
-    project_id: str, target_url: str, source: str, medium: str, campaign: str,
+    project_id: str,
+    target_url: str,
+    source: str,
+    medium: str,
+    campaign: str,
     draft_id: str | None = None,
 ) -> dict:
     pid = UUID(project_id)
     did = UUID(draft_id) if draft_id else None
     async with _get_factory()() as s:
         link = await create_short(
-            s, project_id=pid, target_url=target_url,
-            source=source, medium=medium, campaign=campaign, draft_id=did,
+            s,
+            project_id=pid,
+            target_url=target_url,
+            source=source,
+            medium=medium,
+            campaign=campaign,
+            draft_id=did,
         )
         return {
             "id": str(link.id),
@@ -94,6 +100,7 @@ async def mcp_create_short(
 @mcp.tool
 async def mcp_get_clicks(utm_link_id: str, since_iso: str) -> dict:
     from datetime import datetime
+
     since = datetime.fromisoformat(since_iso)
     async with _get_factory()() as s:
         n = await get_clicks(s, UUID(utm_link_id), since=since)

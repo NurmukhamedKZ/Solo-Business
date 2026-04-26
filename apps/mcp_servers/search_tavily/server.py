@@ -40,9 +40,7 @@ class SearchService:
         seen = set(existing_q.scalars())
         new_results = [r for r, h in zip(results, hashes) if h not in seen]
         for r in new_results:
-            session.add(ResearchSeen(
-                project_id=project_id, url=r["url"], url_hash=_hash(r["url"])
-            ))
+            session.add(ResearchSeen(project_id=project_id, url=r["url"], url_hash=_hash(r["url"])))
         await session.commit()
         return new_results
 
@@ -61,7 +59,9 @@ async def search(project_id: str, query: str, max_results: int = 5) -> list[dict
     """Web search with project-scoped deduplication."""
     pid = UUID(project_id)
     async with _get_factory()() as s:
-        return await _service().search_dedup(s, project_id=pid, query=query, max_results=max_results)
+        return await _service().search_dedup(
+            s, project_id=pid, query=query, max_results=max_results
+        )
 
 
 if __name__ == "__main__":

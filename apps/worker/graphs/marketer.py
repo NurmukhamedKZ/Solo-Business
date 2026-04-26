@@ -1,17 +1,17 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 from langgraph.graph import END, START, StateGraph
 from sqlalchemy import select
 
+from apps.shared.db.models import AgentRun, Project
+from apps.shared.db.session import _get_factory
 from apps.worker.nodes.draft_x import draft_x_node
 from apps.worker.nodes.enqueue import enqueue_node
 from apps.worker.nodes.load_context import load_context_node
 from apps.worker.nodes.research import research_node
 from apps.worker.nodes.strategize import strategize_node
 from apps.worker.state import MarketerState
-from apps.shared.db.models import AgentRun, Project
-from apps.shared.db.session import _get_factory
 
 
 def _build_graph():
@@ -36,9 +36,9 @@ _graph = _build_graph()
 async def run_marketer_for_project(*, project_slug: str, target_url: str) -> UUID:
     """Run one cron-tick of the marketer graph. Returns agent_run id."""
     async with _get_factory()() as session:
-        proj = (await session.execute(
-            select(Project).where(Project.slug == project_slug)
-        )).scalar_one()
+        proj = (
+            await session.execute(select(Project).where(Project.slug == project_slug))
+        ).scalar_one()
 
         run = AgentRun(
             id=uuid4(),
@@ -46,7 +46,7 @@ async def run_marketer_for_project(*, project_slug: str, target_url: str) -> UUI
             agent_type="marketer",
             trigger="cron",
             status="running",
-            started_at=datetime.now(timezone.utc),
+            started_at=datetime.now(UTC),
         )
         session.add(run)
         await session.commit()
@@ -74,7 +74,7 @@ async def run_marketer_for_project(*, project_slug: str, target_url: str) -> UUI
         r = await session.get(AgentRun, run.id)
         r.status = status
         r.error = error_msg
-        r.finished_at = datetime.now(timezone.utc)
+        r.finished_at = datetime.now(UTC)
         await session.commit()
 
     return run.id

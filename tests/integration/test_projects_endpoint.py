@@ -10,9 +10,14 @@ async def seed_project(session, authed_client):
     me = (await authed_client.get("/api/auth/me")).json()
     user_id = UUID(me["id"])
     slug = f"proj-{uuid4().hex[:6]}"
-    p = Project(slug=slug, display_name="Test", status="active",
-                channels_active=["x"], target_url="https://test.com",
-                owner_id=user_id)
+    p = Project(
+        slug=slug,
+        display_name="Test",
+        status="active",
+        channels_active=["x"],
+        target_url="https://test.com",
+        owner_id=user_id,
+    )
     session.add(p)
     await session.commit()
     return p
@@ -35,6 +40,7 @@ async def test_list_projects_requires_auth(authed_client):
 async def test_create_project_success(authed_client, tmp_path, monkeypatch):
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
     from apps.shared.config import get_settings
+
     get_settings.cache_clear()
     slug = f"new-{uuid4().hex[:6]}"
     r = await authed_client.post(

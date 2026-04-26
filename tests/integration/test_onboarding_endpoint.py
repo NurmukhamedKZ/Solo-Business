@@ -10,16 +10,25 @@ async def paused_project(session, authed_client):
     me = (await authed_client.get("/api/auth/me")).json()
     user_id = UUID(me["id"])
     slug = f"wb-{uuid4().hex[:6]}"
-    p = Project(slug=slug, display_name="WB", status="paused",
-                channels_active=["x"], target_url="", owner_id=user_id)
+    p = Project(
+        slug=slug,
+        display_name="WB",
+        status="paused",
+        channels_active=["x"],
+        target_url="",
+        owner_id=user_id,
+    )
     session.add(p)
     await session.commit()
     return p
 
 
-async def test_confirm_activates_project_and_writes_memory(authed_client, paused_project, tmp_path, monkeypatch):
+async def test_confirm_activates_project_and_writes_memory(
+    authed_client, paused_project, tmp_path, monkeypatch
+):
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
     from apps.shared.config import get_settings
+
     get_settings.cache_clear()
     slug = paused_project.slug
     (tmp_path / slug).mkdir(parents=True, exist_ok=True)
