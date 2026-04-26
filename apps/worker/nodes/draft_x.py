@@ -1,9 +1,13 @@
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, SystemMessage
+from dotenv import load_dotenv
+import os
 
 from apps.worker.state import MarketerState
-from shared.schemas.drafts import XContent
+from apps.shared.schemas.drafts import XContent
 
+
+load_dotenv()
 
 _SYSTEM = """You write a single tweet (≤ 280 characters).
 Honor the Brand & Voice from memory and the chosen hypothesis.
@@ -11,7 +15,7 @@ Output ONLY the tweet text. No quotes, no preamble, no hashtags unless they fit.
 
 
 def _llm() -> ChatOpenAI:
-    return ChatOpenAI(model="gpt-5.4-nano", temperature=0.7)
+    return ChatOpenAI(model="gpt-5.4-nano", api_key=os.getenv("OPENAI_API_KEY"), temperature=0.7)
 
 
 async def _invoke_llm(memory_full: str, topic: str, hypothesis: str):
@@ -35,4 +39,5 @@ async def draft_x_node(state: MarketerState) -> dict:
     if len(body) > 280:
         body = body[:277] + "..."
     validated = XContent(body=body)
+    print("DRAFT_X:", state)
     return {"draft_x": validated.model_dump()}

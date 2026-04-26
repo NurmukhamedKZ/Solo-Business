@@ -16,8 +16,8 @@ from sqlalchemy import select
 from apps.worker.graphs.marketer import run_marketer_for_project
 from apps.worker.graphs.publish import publish_approved_draft
 from apps.worker.mcp_client import approve
-from shared.db.models import AgentRun, Click, Draft, UtmLink
-from shared.db.session import _get_factory
+from apps.shared.db.models import AgentRun, Click, Draft, UtmLink
+from apps.shared.db.session import _get_factory
 
 
 class _FakeClient:

@@ -2,7 +2,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from mcp_servers.publisher_x.server import PublishError, XPublisher
+from apps.mcp_servers.publisher_x.server import PublishError, XPublisher
 
 
 def test_post_tweet_returns_external_id():

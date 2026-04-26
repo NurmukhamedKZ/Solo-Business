@@ -3,8 +3,8 @@ from collections.abc import AsyncIterator
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from shared.config import get_settings
-from shared.db.models import Base
+from apps.shared.config import get_settings
+from apps.shared.db.models import Base
 
 
 @pytest_asyncio.fixture(scope="session")

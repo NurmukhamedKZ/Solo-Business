@@ -6,7 +6,7 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from alembic import context
-from shared.config import get_settings
+from apps.shared.config import get_settings
 
 config = context.config
 config.set_main_option("sqlalchemy.url", get_settings().database_url)
@@ -14,7 +14,7 @@ config.set_main_option("sqlalchemy.url", get_settings().database_url)
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-from shared.db.models import Base
+from apps.shared.db.models import Base
 
 target_metadata = Base.metadata
 

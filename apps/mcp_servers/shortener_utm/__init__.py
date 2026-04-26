@@ -1,4 +1,4 @@
-from mcp_servers.shortener_utm.server import (
+from apps.mcp_servers.shortener_utm.server import (
     build_target_url,
     create_short,
     get_clicks,

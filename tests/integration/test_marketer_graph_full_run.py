@@ -7,13 +7,13 @@ import pytest
 from sqlalchemy import select
 
 from apps.worker.graphs.marketer import run_marketer_for_project
-from shared.db.models import AgentRun, Draft, Project
+from apps.shared.db.models import AgentRun, Draft, Project
 
 
 @pytest.fixture
 async def project(session, tmp_path: Path, monkeypatch):
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
-    from shared.config import get_settings
+    from apps.shared.config import get_settings
     get_settings.cache_clear()
 
     md = tmp_path / "projects" / "kbtu-bot" / "marketer.md"

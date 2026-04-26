@@ -3,8 +3,8 @@ from uuid import UUID
 from sqlalchemy import select
 
 from apps.worker.nodes.publish_x import publish_x_node
-from shared.db.models import Draft
-from shared.db.session import _get_factory
+from apps.shared.db.models import Draft
+from apps.shared.db.session import _get_factory
 
 
 async def publish_approved_draft(draft_id: UUID) -> str:

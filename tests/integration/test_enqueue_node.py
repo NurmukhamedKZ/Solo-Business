@@ -5,7 +5,7 @@ import pytest
 
 from apps.worker.nodes.enqueue import enqueue_node
 from apps.worker.state import MarketerState
-from shared.db.models import AgentRun, Draft, Project, UtmLink
+from apps.shared.db.models import AgentRun, Draft, Project, UtmLink
 
 
 @pytest.fixture

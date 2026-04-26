@@ -3,7 +3,7 @@ from typing import Any
 import tweepy
 from fastmcp import FastMCP
 
-from shared.config import get_settings
+from apps.shared.config import get_settings
 
 
 class PublishError(Exception):

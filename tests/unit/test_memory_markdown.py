@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from mcp_servers.memory_markdown.server import (
+from apps.mcp_servers.memory_markdown.server import (
     MemoryStore,
     SectionNotFoundError,
 )

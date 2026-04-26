@@ -1,0 +1,71 @@
+<h2>Which visual direction feels right?</h2>
+<p class="subtitle">Pick the overall look and feel for the dashboard</p>
+
+<div class="cards">
+
+  <div class="card" data-choice="dark-minimal" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#0a0a0a;padding:16px;font-family:monospace">
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <div style="width:80px;background:#1a1a1a;border:1px solid #333;border-radius:6px;padding:8px 10px;color:#fff;font-size:11px">kbtu-bot</div>
+        <div style="width:80px;background:#0a0a0a;border:1px solid #222;border-radius:6px;padding:8px 10px;color:#555;font-size:11px">+ New</div>
+      </div>
+      <div style="background:#111;border:1px solid #222;border-radius:8px;padding:12px">
+        <div style="color:#fff;font-size:12px;margin-bottom:6px">kbtu-bot</div>
+        <div style="color:#3b82f6;font-size:10px;margin-bottom:8px">● active</div>
+        <div style="display:flex;gap:8px">
+          <div style="background:#1a1a1a;border-radius:4px;padding:4px 8px;color:#888;font-size:9px">3 pending</div>
+          <div style="background:#1a1a1a;border-radius:4px;padding:4px 8px;color:#888;font-size:9px">last run 2h ago</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Dark Minimal</h3>
+      <p>Black/dark background, subtle borders, blue accents. Like Vercel or Linear. High-contrast, low distraction.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="light-saas" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#f8fafc;padding:16px;font-family:sans-serif">
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <div style="width:80px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;padding:8px 10px;color:#1e293b;font-size:11px;box-shadow:0 1px 3px rgba(0,0,0,.06)">kbtu-bot</div>
+        <div style="width:80px;background:#6366f1;border-radius:6px;padding:8px 10px;color:#fff;font-size:11px">+ New</div>
+      </div>
+      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)">
+        <div style="color:#1e293b;font-size:12px;font-weight:600;margin-bottom:6px">kbtu-bot</div>
+        <div style="color:#22c55e;font-size:10px;margin-bottom:8px">● active</div>
+        <div style="display:flex;gap:8px">
+          <div style="background:#f1f5f9;border-radius:4px;padding:4px 8px;color:#64748b;font-size:9px">3 pending</div>
+          <div style="background:#f1f5f9;border-radius:4px;padding:4px 8px;color:#64748b;font-size:9px">last run 2h ago</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Light SaaS</h3>
+      <p>White cards on grey background, indigo accents, soft shadows. Like Stripe or Notion. Clean and approachable.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="dark-sidebar" onclick="toggleSelect(this)">
+    <div class="card-image" style="background:#fff;padding:0;overflow:hidden;display:flex;font-family:sans-serif">
+      <div style="width:90px;background:#18181b;padding:12px 8px;flex-shrink:0">
+        <div style="color:#fff;font-size:10px;font-weight:700;margin-bottom:12px;padding:0 4px">Solo-B</div>
+        <div style="color:#a1a1aa;font-size:9px;padding:4px;margin-bottom:2px">Projects</div>
+        <div style="color:#fff;font-size:9px;background:#27272a;border-radius:4px;padding:4px">Queue</div>
+        <div style="color:#a1a1aa;font-size:9px;padding:4px;margin-bottom:2px">Memory</div>
+        <div style="color:#a1a1aa;font-size:9px;padding:4px">Analytics</div>
+      </div>
+      <div style="flex:1;background:#fafafa;padding:12px">
+        <div style="color:#18181b;font-size:11px;font-weight:600;margin-bottom:8px">kbtu-bot</div>
+        <div style="background:#fff;border:1px solid #e4e4e7;border-radius:6px;padding:8px;margin-bottom:6px">
+          <div style="color:#71717a;font-size:9px">X · лайфхак</div>
+          <div style="color:#18181b;font-size:10px;margin-top:3px">Как не завалить сессию…</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Dark Sidebar + Light Content</h3>
+      <p>Dark nav rail, white content area. Like GitHub or VS Code. Clear separation between navigation and content.</p>
+    </div>
+  </div>
+
+</div>

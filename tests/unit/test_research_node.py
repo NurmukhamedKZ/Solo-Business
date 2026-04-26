@@ -8,7 +8,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from apps.worker.nodes.research import research_node
 from apps.worker.state import MarketerState
-from shared.db.models import Project
+from apps.shared.db.models import Project
 
 
 @pytest.fixture
@@ -29,7 +29,7 @@ async def test_research_node_runs_search_and_writes_memory(
     session, project, tmp_path: Path, monkeypatch
 ):
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
-    from shared.config import get_settings
+    from apps.shared.config import get_settings
     get_settings.cache_clear()
 
     md = tmp_path / "projects" / "kbtu-bot" / "marketer.md"

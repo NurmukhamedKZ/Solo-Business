@@ -3,7 +3,7 @@ from pathlib import Path
 
 from fastmcp import FastMCP
 
-from shared.config import get_settings
+from apps.shared.config import get_settings
 
 
 class SectionNotFoundError(Exception):

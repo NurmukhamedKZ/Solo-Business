@@ -3,15 +3,18 @@ import json
 from langchain_anthropic import ChatAnthropic
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, SystemMessage
+from dotenv import load_dotenv
+import os
 
 from apps.worker.state import MarketerState
 
+load_dotenv()
 
 _SYSTEM = """You are the strategize-node of a marketer agent.
 Given the agent's memory file and fresh research results, pick ONE topic and ONE hypothesis tag for today's content.
 
 Output strictly valid JSON:
-{"topic": "<one-sentence topic>", "hypothesis": "<tag like tone:casual or format:hook>"}
+{"topic": "<one-sentence topic>", "hypothesis": ""}
 
 Rules:
 - Honor Brand & Voice constraints from memory.
@@ -21,7 +24,7 @@ Rules:
 
 
 def _llm() -> ChatOpenAI:
-    return ChatOpenAI(model="gpt-5.4-nano", temperature=0.4)
+    return ChatOpenAI(model="gpt-5.4-nano", api_key=os.getenv("OPENAI_API_KEY") ,temperature=0.4)
 
 
 async def _invoke_llm(memory_full: str, research: list[dict]):
@@ -43,4 +46,5 @@ async def strategize_node(state: MarketerState) -> dict:
     except json.JSONDecodeError:
         topic = "Why our product matters this week"
         hypothesis = "tone:casual"
+    print("STRATEGIZE:",state)
     return {"chosen_topic": topic, "chosen_hypothesis": hypothesis}

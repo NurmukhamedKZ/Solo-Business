@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from apps.dashboard.api.auth import require_bearer
-from shared.config import get_settings
+from apps.shared.config import get_settings
 
 router = APIRouter(prefix="/api/projects", dependencies=[Depends(require_bearer)])
 

@@ -2,8 +2,8 @@ import tweepy
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from apps.worker.mcp_client import XPublisher, mark_published
-from shared.config import get_settings
-from shared.db.models import Draft
+from apps.shared.config import get_settings
+from apps.shared.db.models import Draft
 
 
 def _make_client():

@@ -1,4 +1,4 @@
-from shared.db.models import (
+from apps.shared.db.models import (
     AgentRun,
     Click,
     CeoInput,
@@ -8,7 +8,7 @@ from shared.db.models import (
     UtmLink,
     Base,
 )
-from shared.db.session import get_session, get_engine
+from apps.shared.db.session import get_session, get_engine
 
 __all__ = [
     "AgentRun",

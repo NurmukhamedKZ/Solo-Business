@@ -22,7 +22,7 @@ def memory_dir(tmp_path: Path) -> Path:
 async def test_load_context_returns_full_memory(memory_dir, monkeypatch):
     monkeypatch.setenv("DATA_DIR", str(memory_dir))
     # clear settings cache
-    from shared.config import get_settings
+    from apps.shared.config import get_settings
     get_settings.cache_clear()
 
     state: MarketerState = {

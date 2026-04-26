@@ -3,7 +3,7 @@ from uuid import uuid4
 
 import pytest
 
-from mcp_servers.queue_postgres.server import (
+from apps.mcp_servers.queue_postgres.server import (
     InvalidTransitionError,
     approve,
     enqueue_draft,
@@ -11,7 +11,7 @@ from mcp_servers.queue_postgres.server import (
     mark_published,
     reject,
 )
-from shared.db.models import AgentRun, Project
+from apps.shared.db.models import AgentRun, Project
 
 
 @pytest.fixture
@@ -63,7 +63,7 @@ async def test_reject_writes_notes_and_transitions(session, project_and_run):
         session, project_id=p.id, run_id=r.id, channel="x", topic="t", content={"body": "x"}
     )
     await reject(session, draft_id, reason="too formal")
-    from shared.db.models import Draft
+    from apps.shared.db.models import Draft
     d = await session.get(Draft, draft_id)
     assert d.status == "rejected"
     assert d.ceo_notes == "too formal"
@@ -76,7 +76,7 @@ async def test_mark_published_sets_external_id(session, project_and_run):
     )
     await approve(session, draft_id, edited_content=None)
     await mark_published(session, draft_id, external_id="tweet-12345")
-    from shared.db.models import Draft
+    from apps.shared.db.models import Draft
     d = await session.get(Draft, draft_id)
     assert d.status == "published"
     assert d.external_id == "tweet-12345"

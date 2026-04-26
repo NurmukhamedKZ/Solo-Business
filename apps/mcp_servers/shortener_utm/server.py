@@ -9,8 +9,8 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from shared.db.models import Click, UtmLink
-from shared.db.session import _get_factory
+from apps.shared.db.models import Click, UtmLink
+from apps.shared.db.session import _get_factory
 
 
 _ALPHABET = string.ascii_letters + string.digits

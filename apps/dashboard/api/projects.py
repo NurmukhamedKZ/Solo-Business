@@ -5,9 +5,9 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 
 from apps.dashboard.api.auth import require_bearer
-from shared.config import get_settings
-from shared.db.models import AgentRun, Draft, Project
-from shared.db.session import _get_factory
+from apps.shared.config import get_settings
+from apps.shared.db.models import AgentRun, Draft, Project
+from apps.shared.db.session import _get_factory
 
 router = APIRouter(prefix="/api/projects", dependencies=[Depends(require_bearer)])
 

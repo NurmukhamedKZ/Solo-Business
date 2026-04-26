@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from shared.schemas.drafts import XContent
+from apps.shared.schemas.drafts import XContent
 
 
 def test_x_content_rejects_over_280_chars():

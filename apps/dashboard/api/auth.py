@@ -1,6 +1,6 @@
 from fastapi import Header, HTTPException, status
 
-from shared.config import get_settings
+from apps.shared.config import get_settings
 
 
 async def require_bearer(authorization: str | None = Header(default=None)) -> None:

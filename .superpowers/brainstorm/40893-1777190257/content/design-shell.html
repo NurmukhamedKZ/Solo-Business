@@ -1,0 +1,105 @@
+<h2>Design — App Shell</h2>
+<p class="subtitle">Shared layout wrapping all project pages. Does this feel right?</p>
+
+<div class="mockup">
+  <div class="mockup-header">Full dashboard layout (queue page shown)</div>
+  <div class="mockup-body" style="padding:0;overflow:hidden">
+    <div style="display:flex;height:480px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0a0a0a;color:#fff">
+
+      <!-- Sidebar -->
+      <div style="width:200px;background:#0d0d0d;border-right:1px solid #1a1a1a;display:flex;flex-direction:column;flex-shrink:0">
+        <!-- Top brand -->
+        <div style="padding:18px 16px 14px;border-bottom:1px solid #1a1a1a">
+          <div style="font-size:13px;font-weight:600;color:#fff;letter-spacing:-.01em">Solo-Business</div>
+        </div>
+
+        <!-- Project switcher -->
+        <div style="padding:12px 10px 8px">
+          <div style="font-size:9px;color:#444;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;padding:0 6px">Project</div>
+          <div style="display:flex;align-items:center;gap:8px;background:#1a1a1a;border:1px solid #222;border-radius:6px;padding:7px 10px;cursor:pointer">
+            <div style="width:18px;height:18px;background:#3b82f6;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;flex-shrink:0">K</div>
+            <div style="font-size:11px;color:#e5e5e5;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">kbtu-bot</div>
+            <div style="color:#444;font-size:9px">▾</div>
+          </div>
+        </div>
+
+        <!-- Nav items -->
+        <nav style="padding:4px 10px;flex:1">
+          <div style="font-size:9px;color:#444;text-transform:uppercase;letter-spacing:.1em;margin:10px 0 6px;padding:0 6px">Navigate</div>
+
+          <div style="display:flex;align-items:center;gap:8px;background:#1a1a1a;border:1px solid #252525;border-radius:6px;padding:7px 10px;margin-bottom:2px">
+            <span style="font-size:10px">📋</span>
+            <span style="font-size:11px;color:#fff;font-weight:500">Queue</span>
+            <span style="margin-left:auto;background:#3b82f6;border-radius:10px;padding:1px 6px;font-size:9px;color:#fff">3</span>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px;border-radius:6px;padding:7px 10px;margin-bottom:2px;cursor:pointer">
+            <span style="font-size:10px">🧠</span>
+            <span style="font-size:11px;color:#666">Memory</span>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px;border-radius:6px;padding:7px 10px;margin-bottom:2px;cursor:pointer">
+            <span style="font-size:10px">📊</span>
+            <span style="font-size:11px;color:#666">Analytics</span>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px;border-radius:6px;padding:7px 10px;cursor:pointer">
+            <span style="font-size:10px">⚡</span>
+            <span style="font-size:11px;color:#666">Runs</span>
+          </div>
+        </nav>
+
+        <!-- Bottom: back to projects -->
+        <div style="padding:10px;border-top:1px solid #1a1a1a">
+          <div style="display:flex;align-items:center;gap:8px;border-radius:6px;padding:7px 10px;cursor:pointer">
+            <span style="color:#444;font-size:10px">←</span>
+            <span style="font-size:11px;color:#555">All projects</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main content -->
+      <div style="flex:1;overflow:auto;padding:28px 32px">
+        <!-- Page header -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+          <div>
+            <h1 style="font-size:18px;font-weight:600;color:#fff;margin:0 0 4px">Pending Drafts</h1>
+            <div style="font-size:12px;color:#555">3 drafts waiting for review</div>
+          </div>
+          <button style="background:#1a1a1a;border:1px solid #2a2a2a;color:#ccc;border-radius:6px;padding:7px 14px;font-size:12px;cursor:pointer">▶ Run agent now</button>
+        </div>
+
+        <!-- Draft card -->
+        <div style="background:#111;border:1px solid #1f1f1f;border-radius:10px;padding:18px;margin-bottom:12px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+            <span style="background:#1a1a1a;border:1px solid #252525;border-radius:4px;padding:2px 8px;font-size:10px;color:#888;letter-spacing:.04em">X</span>
+            <span style="font-size:12px;color:#666">учебные лайфхаки</span>
+            <span style="margin-left:auto;background:#1a1a1a;border-radius:4px;padding:2px 8px;font-size:9px;color:#555">tone:casual</span>
+          </div>
+          <div style="background:#0d0d0d;border:1px solid #1a1a1a;border-radius:6px;padding:12px;font-size:12px;color:#ccc;line-height:1.6;margin-bottom:12px">
+            Как не завалить сессию, используя КБТУ-бот: 3 фичи которые реально помогают перед экзаменами 🎓
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:10px;color:#444">280 chars</span>
+            <div style="display:flex;gap:8px">
+              <button style="background:#1a1a1a;border:1px solid #2a2a2a;color:#888;border-radius:6px;padding:6px 14px;font-size:11px;cursor:pointer">Reject</button>
+              <button style="background:#3b82f6;border:none;color:#fff;border-radius:6px;padding:6px 16px;font-size:11px;font-weight:500;cursor:pointer">Approve & Publish</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Second card (collapsed) -->
+        <div style="background:#111;border:1px solid #1f1f1f;border-radius:10px;padding:18px;opacity:.6">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="background:#1a1a1a;border:1px solid #252525;border-radius:4px;padding:2px 8px;font-size:10px;color:#888">X</span>
+            <span style="font-size:12px;color:#666">фичи бота</span>
+            <span style="margin-left:auto;font-size:10px;color:#444">▸ expand</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<p style="margin-top:16px;color:#888;font-size:13px">Does this shell look right? (sidebar width, typography, card style) — let me know any changes or say "looks good" to continue to the next pages.</p>

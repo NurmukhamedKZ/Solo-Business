@@ -6,7 +6,7 @@ from httpx import ASGITransport, AsyncClient
 async def client(monkeypatch, tmp_path):
     monkeypatch.setenv("DASHBOARD_AUTH_TOKEN", "secret")
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
-    from shared.config import get_settings
+    from apps.shared.config import get_settings
     get_settings.cache_clear()
     proj_dir = tmp_path / "mem-proj"
     proj_dir.mkdir()

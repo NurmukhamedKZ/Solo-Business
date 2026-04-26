@@ -8,14 +8,14 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 
-from shared.db.models import AgentRun, Draft, Project
+from apps.shared.db.models import AgentRun, Draft, Project
 
 
 @pytest.fixture
 async def client(monkeypatch, tmp_path: Path):
     monkeypatch.setenv("DASHBOARD_AUTH_TOKEN", "s")
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
-    from shared.config import get_settings
+    from apps.shared.config import get_settings
     get_settings.cache_clear()
     from apps.dashboard.api.main import app
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:

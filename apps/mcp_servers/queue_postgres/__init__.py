@@ -1,4 +1,4 @@
-from mcp_servers.queue_postgres.server import (
+from apps.mcp_servers.queue_postgres.server import (
     InvalidTransitionError,
     approve,
     enqueue_draft,

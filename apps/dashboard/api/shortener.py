@@ -4,8 +4,8 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 
-from shared.db.models import Click, UtmLink
-from shared.db.session import _get_factory
+from apps.shared.db.models import Click, UtmLink
+from apps.shared.db.session import _get_factory
 
 
 router = APIRouter()

@@ -3,14 +3,14 @@ from uuid import uuid4
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from shared.db.models import Project
+from apps.shared.db.models import Project
 
 
 @pytest.fixture
 async def client(monkeypatch, tmp_path):
     monkeypatch.setenv("DASHBOARD_AUTH_TOKEN", "secret")
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
-    from shared.config import get_settings
+    from apps.shared.config import get_settings
     get_settings.cache_clear()
     from apps.dashboard.api.main import app
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:

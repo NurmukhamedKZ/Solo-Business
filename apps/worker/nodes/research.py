@@ -2,11 +2,12 @@ from datetime import date
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from tavily import AsyncTavilyClient
+import os
 
 from apps.worker.mcp_client import MemoryStore, SearchService
 from apps.worker.state import MarketerState
-from shared.config import get_settings
-from shared.db.session import _get_factory
+from apps.shared.config import get_settings
+from apps.shared.db.session import _get_factory
 
 
 def _derive_query(memory_full: str, ceo_inputs: list[str]) -> str:
@@ -26,7 +27,7 @@ async def research_node(
     db_session: AsyncSession | None = None,
 ) -> dict:
     query = _derive_query(state.get("memory_full", ""), state.get("ceo_inputs", []))
-    api_key = get_settings().tavily_api_key or "placeholder"
+    api_key = get_settings().tavily_api_key or os.getenv("TAVILI_API_KEY")
     svc = SearchService(client=AsyncTavilyClient(api_key=api_key))
 
     if db_session is not None:

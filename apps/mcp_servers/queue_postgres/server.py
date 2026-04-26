@@ -5,8 +5,8 @@ from fastmcp import FastMCP
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from shared.db.models import Draft
-from shared.db.session import _get_factory
+from apps.shared.db.models import Draft
+from apps.shared.db.session import _get_factory
 
 
 class InvalidTransitionError(Exception):

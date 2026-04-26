@@ -4,8 +4,8 @@ from uuid import uuid4
 
 import pytest
 
-from mcp_servers.search_tavily.server import SearchService
-from shared.db.models import Project, ResearchSeen
+from apps.mcp_servers.search_tavily.server import SearchService
+from apps.shared.db.models import Project, ResearchSeen
 
 
 @pytest.fixture

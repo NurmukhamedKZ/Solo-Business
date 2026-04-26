@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import select
 
 from apps.worker.graphs.publish import publish_approved_draft
-from shared.db.models import AgentRun, Draft, Project
+from apps.shared.db.models import AgentRun, Draft, Project
 
 
 @pytest.fixture
@@ -42,7 +42,7 @@ async def test_publish_x_marks_draft_published(session, approved_draft):
 async def test_publish_x_marks_failed_on_error(session, approved_draft):
     class BoomPub:
         def post_tweet(self, text):
-            from mcp_servers.publisher_x.server import PublishError
+            from apps.mcp_servers.publisher_x.server import PublishError
             raise PublishError("rate limited")
 
     with patch("apps.worker.nodes.publish_x.XPublisher", return_value=BoomPub()):

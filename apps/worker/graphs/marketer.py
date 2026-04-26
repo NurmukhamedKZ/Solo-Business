@@ -10,8 +10,8 @@ from apps.worker.nodes.load_context import load_context_node
 from apps.worker.nodes.research import research_node
 from apps.worker.nodes.strategize import strategize_node
 from apps.worker.state import MarketerState
-from shared.db.models import AgentRun, Project
-from shared.db.session import _get_factory
+from apps.shared.db.models import AgentRun, Project
+from apps.shared.db.session import _get_factory
 
 
 def _build_graph():

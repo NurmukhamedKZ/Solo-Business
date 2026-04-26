@@ -3,8 +3,8 @@ from uuid import uuid4
 
 import pytest
 
-from mcp_servers.shortener_utm.server import build_target_url, create_short, get_clicks
-from shared.db.models import Click, Project, UtmLink
+from apps.mcp_servers.shortener_utm.server import build_target_url, create_short, get_clicks
+from apps.shared.db.models import Click, Project, UtmLink
 
 
 @pytest.fixture

@@ -7,9 +7,9 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from tavily import AsyncTavilyClient
 
-from shared.config import get_settings
-from shared.db.models import ResearchSeen
-from shared.db.session import _get_factory
+from apps.shared.config import get_settings
+from apps.shared.db.models import ResearchSeen
+from apps.shared.db.session import _get_factory
 
 
 class _TavilyLike(Protocol):

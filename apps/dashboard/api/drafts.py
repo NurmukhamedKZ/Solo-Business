@@ -12,9 +12,9 @@ from apps.worker.mcp_client import MemoryStore
 from apps.worker.mcp_client import approve as approve_db
 from apps.worker.mcp_client import list_pending
 from apps.worker.mcp_client import reject as reject_db
-from shared.config import get_settings
-from shared.db.models import Draft, Project
-from shared.db.session import _get_factory
+from apps.shared.config import get_settings
+from apps.shared.db.models import Draft, Project
+from apps.shared.db.session import _get_factory
 
 
 router = APIRouter(prefix="/api/projects/{slug}", dependencies=[Depends(require_bearer)])

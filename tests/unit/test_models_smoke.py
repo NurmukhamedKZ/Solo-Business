@@ -2,7 +2,7 @@ from uuid import uuid4
 
 import pytest
 
-from shared.db.models import Project
+from apps.shared.db.models import Project
 
 
 @pytest.mark.asyncio

@@ -4,8 +4,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from apps.worker.mcp_client import create_short, enqueue_draft
 from apps.worker.state import MarketerState
-from shared.config import get_settings
-from shared.db.session import _get_factory
+from apps.shared.config import get_settings
+from apps.shared.db.session import _get_factory
 
 
 def _campaign_tag() -> str:
@@ -52,6 +52,7 @@ async def enqueue_node(
     db_session: AsyncSession | None = None,
     target_url: str | None = None,
 ) -> dict:
+    print("ENQUEUE:", state)
     resolved_url = target_url or state.get("target_url", "https://example.com")
     if db_session is not None:
         ids = await _do_enqueue(state, db_session, resolved_url)
