@@ -25,7 +25,6 @@ export default function ProjectsPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!api.hasToken()) { router.push('/login'); return; }
     api.listProjects().then(r => setProjects(r.projects)).finally(() => setLoading(false));
   }, [router]);
 

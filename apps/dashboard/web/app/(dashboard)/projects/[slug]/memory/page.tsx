@@ -24,7 +24,6 @@ export default function MemoryPage() {
   const isDirty = content !== savedContent;
 
   useEffect(() => {
-    if (!api.hasToken()) { router.push('/login'); return; }
     api.getMemory(slug).then(r => {
       setContent(r.content);
       setSavedContent(r.content);

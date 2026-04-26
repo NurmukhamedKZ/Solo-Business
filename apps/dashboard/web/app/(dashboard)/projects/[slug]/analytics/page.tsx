@@ -10,7 +10,6 @@ export default function AnalyticsPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!api.hasToken()) { router.push('/login'); return; }
     api.getAnalytics(slug).then(setData).finally(() => setLoading(false));
   }, [slug, router]);
 

@@ -14,7 +14,6 @@ export default function QueuePage() {
   const [rejectReason, setRejectReason] = useState('');
 
   useEffect(() => {
-    if (!api.hasToken()) { router.push('/login'); return; }
     refresh();
   }, [slug]);
 

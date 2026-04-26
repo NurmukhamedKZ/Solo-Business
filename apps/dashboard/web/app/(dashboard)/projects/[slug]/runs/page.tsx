@@ -17,7 +17,6 @@ export default function RunsPage() {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
   useEffect(() => {
-    if (!api.hasToken()) { router.push('/login'); return; }
     api.listRuns(slug).then(r => setRuns(r.runs)).finally(() => setLoading(false));
   }, [slug, router]);
 
