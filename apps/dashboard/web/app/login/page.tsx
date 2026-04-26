@@ -1,32 +1,60 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { api } from '@/lib/api';
 
 export default function LoginPage() {
-  const [token, setToken] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
   const router = useRouter();
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    api.setToken(token);
-    router.push('/projects');
+    setError('');
+    try {
+      await api.login(email, password);
+      router.push('/projects');
+    } catch {
+      setError('Неверный email или пароль');
+    }
   }
 
   return (
     <main className="max-w-md mx-auto mt-20 p-6 space-y-4">
-      <h1 className="text-2xl font-semibold">Solo-Business</h1>
+      <h1 className="text-2xl font-semibold">Войти</h1>
       <form onSubmit={handleSubmit} className="space-y-3">
         <div>
-          <Label htmlFor="token">Dashboard token</Label>
-          <Input id="token" type="password" value={token}
-                 onChange={e => setToken(e.target.value)} />
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+            required
+          />
         </div>
-        <Button type="submit">Continue</Button>
+        <div>
+          <Label htmlFor="password">Пароль</Label>
+          <Input
+            id="password"
+            type="password"
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            required
+          />
+        </div>
+        {error && <p className="text-red-500 text-sm">{error}</p>}
+        <Button type="submit" className="w-full">Войти</Button>
       </form>
+      <p className="text-sm text-center text-gray-400">
+        Нет аккаунта?{' '}
+        <Link href="/register" className="text-white underline">Зарегистрироваться</Link>
+      </p>
     </main>
   );
 }
