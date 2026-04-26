@@ -1,20 +1,18 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? 'http://localhost:8000';
 
-function getToken(): string | null {
-  if (typeof window === 'undefined') return null;
-  return localStorage.getItem('dashboard_token');
-}
-
 async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const token = getToken();
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init.headers ?? {}),
     },
   });
+  if (res.status === 401 && typeof window !== 'undefined') {
+    window.location.href = '/login';
+    throw new Error('401');
+  }
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
   return res.json();
 }
@@ -58,11 +56,24 @@ export interface AgentRunSummary {
 }
 
 export const api = {
-  setToken(token: string) {
-    localStorage.setItem('dashboard_token', token);
+  // Auth
+  login(email: string, password: string) {
+    return apiFetch<{ ok: boolean }>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
   },
-  hasToken(): boolean {
-    return getToken() !== null;
+  register(email: string, password: string) {
+    return apiFetch<{ ok: boolean }>('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+  },
+  logout() {
+    return apiFetch<{ ok: boolean }>('/api/auth/logout', { method: 'POST' });
+  },
+  me() {
+    return apiFetch<{ id: string; email: string }>('/api/auth/me');
   },
 
   // Drafts
