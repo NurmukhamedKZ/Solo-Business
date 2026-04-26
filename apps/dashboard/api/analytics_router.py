@@ -2,17 +2,19 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func, select
 
 from apps.dashboard.api.auth import require_user
-from apps.shared.db.models import AgentRun, Click, Draft, Project, UtmLink
+from apps.shared.db.models import AgentRun, Click, Draft, Project, User, UtmLink
 from apps.shared.db.session import _get_factory
 
 router = APIRouter(prefix="/api/projects", dependencies=[Depends(require_user)])
 
 
 @router.get("/{slug}/analytics")
-async def get_analytics(slug: str) -> dict:
+async def get_analytics(slug: str, user: User = Depends(require_user)) -> dict:
     async with _get_factory()() as session:
         proj = (
-            await session.execute(select(Project).where(Project.slug == slug))
+            await session.execute(
+                select(Project).where(Project.slug == slug, Project.owner_id == user.id)
+            )
         ).scalar_one_or_none()
         if proj is None:
             raise HTTPException(404, f"project {slug!r} not found")

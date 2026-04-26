@@ -7,7 +7,6 @@ from sqlalchemy import select
 from apps.shared.db.models import Click, UtmLink
 from apps.shared.db.session import _get_factory
 
-
 router = APIRouter()
 
 

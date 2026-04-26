@@ -6,7 +6,7 @@ from sqlalchemy import func, select
 
 from apps.dashboard.api.auth import require_user
 from apps.shared.config import get_settings
-from apps.shared.db.models import AgentRun, Draft, Project
+from apps.shared.db.models import AgentRun, Draft, Project, User
 from apps.shared.db.session import _get_factory
 
 router = APIRouter(prefix="/api/projects", dependencies=[Depends(require_user)])
@@ -52,9 +52,13 @@ class CreateProjectBody(BaseModel):
 
 
 @router.get("")
-async def list_projects() -> dict:
+async def list_projects(user: User = Depends(require_user)) -> dict:
     async with _get_factory()() as session:
-        projects = (await session.execute(select(Project))).scalars().all()
+        projects = (
+            (await session.execute(select(Project).where(Project.owner_id == user.id)))
+            .scalars()
+            .all()
+        )
         result = []
         for p in projects:
             pending = (
@@ -90,7 +94,7 @@ async def list_projects() -> dict:
 
 
 @router.post("")
-async def create_project(body: CreateProjectBody) -> dict:
+async def create_project(body: CreateProjectBody, user: User = Depends(require_user)) -> dict:
     async with _get_factory()() as session:
         existing = (
             await session.execute(select(Project).where(Project.slug == body.slug))
@@ -103,6 +107,7 @@ async def create_project(body: CreateProjectBody) -> dict:
             status="paused",
             channels_active=body.channels_active,
             target_url=body.target_url or "",
+            owner_id=user.id,
         )
         session.add(p)
         await session.commit()

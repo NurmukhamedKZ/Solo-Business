@@ -4,7 +4,7 @@ from sqlalchemy import select
 
 from apps.dashboard.api.auth import require_user
 from apps.shared.config import get_settings
-from apps.shared.db.models import Project
+from apps.shared.db.models import Project, User
 from apps.shared.db.session import _get_factory
 
 router = APIRouter(prefix="/api/projects", dependencies=[Depends(require_user)])
@@ -16,10 +16,14 @@ class ConfirmBody(BaseModel):
 
 
 @router.post("/{slug}/onboarding/confirm")
-async def confirm_onboarding(slug: str, body: ConfirmBody) -> dict:
+async def confirm_onboarding(
+    slug: str, body: ConfirmBody, user: User = Depends(require_user)
+) -> dict:
     async with _get_factory()() as session:
         proj = (
-            await session.execute(select(Project).where(Project.slug == slug))
+            await session.execute(
+                select(Project).where(Project.slug == slug, Project.owner_id == user.id)
+            )
         ).scalar_one_or_none()
         if proj is None:
             raise HTTPException(404, f"project {slug!r} not found")

@@ -2,17 +2,19 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from sqlalchemy import select
 
 from apps.dashboard.api.auth import require_user
-from apps.shared.db.models import AgentRun, Draft, Project
+from apps.shared.db.models import AgentRun, Draft, Project, User
 from apps.shared.db.session import _get_factory
 
 router = APIRouter(prefix="/api/projects", dependencies=[Depends(require_user)])
 
 
 @router.get("/{slug}/runs")
-async def list_runs(slug: str) -> dict:
+async def list_runs(slug: str, user: User = Depends(require_user)) -> dict:
     async with _get_factory()() as session:
         proj = (
-            await session.execute(select(Project).where(Project.slug == slug))
+            await session.execute(
+                select(Project).where(Project.slug == slug, Project.owner_id == user.id)
+            )
         ).scalar_one_or_none()
         if proj is None:
             raise HTTPException(404, f"project {slug!r} not found")
@@ -55,12 +57,14 @@ async def list_runs(slug: str) -> dict:
 
 
 @router.post("/{slug}/runs")
-async def trigger_run(slug: str, bg: BackgroundTasks) -> dict:
+async def trigger_run(slug: str, bg: BackgroundTasks, user: User = Depends(require_user)) -> dict:
     from apps.worker.graphs.marketer import run_marketer_for_project
 
     async with _get_factory()() as session:
         proj = (
-            await session.execute(select(Project).where(Project.slug == slug))
+            await session.execute(
+                select(Project).where(Project.slug == slug, Project.owner_id == user.id)
+            )
         ).scalar_one_or_none()
         if proj is None:
             raise HTTPException(404, f"project {slug!r} not found")
