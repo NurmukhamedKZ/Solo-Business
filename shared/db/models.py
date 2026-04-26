@@ -19,6 +19,7 @@ class Project(Base):
     display_name: Mapped[str] = mapped_column(String(128), nullable=False)
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="active")
     channels_active: Mapped[list[str]] = mapped_column(ARRAY(String), nullable=False)
+    target_url: Mapped[str] = mapped_column(Text, nullable=False, server_default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
