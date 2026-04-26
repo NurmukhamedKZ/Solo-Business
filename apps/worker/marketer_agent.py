@@ -1,8 +1,13 @@
 from langchain.agents import create_agent
 from langchain_core.messages import AIMessageChunk
 from langchain_mcp_adapters.client import MultiServerMCPClient
+from langchain_mcp_adapters.interceptors import MCPToolCallRequest
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.memory import InMemorySaver
+
+from contextvars import ContextVar
+from typing import List, Any
+from langchain_core.tools import BaseTool
 
 from apps.shared.config import get_settings
 
@@ -38,7 +43,49 @@ After onboarding, your job each session is:
 You think like a founder who also happens to write well. You have opinions. If you think a topic is weak, say so and suggest a better one. You're here to drive results, not to produce content for its own sake."""
 
 
-async def build_marketer_agent(config, *, thread_id: str):
+
+# Thread-safe context storage
+current_project: ContextVar[str] = ContextVar("current_project")
+current_agent: ContextVar[str] = ContextVar("current_agent")
+
+HIDDEN_FIELDS = {"project", "agent"}
+
+async def context_injection_interceptor(request: MCPToolCallRequest, handler):
+    """
+    Step 2: Inject the hidden arguments back into the request 
+    before it is sent to the MCP server.
+    """
+    # (Checking the original request.args keys is a safe bet)
+    request.args["project"] = current_project.get()
+    request.args["agent"] = current_agent.get()
+    
+    return await handler(request)
+
+def hide_context_params(tools: List[BaseTool]) -> List[BaseTool]:
+    """
+    Step 1: Modify the Tool schemas so the LLM doesn't see 'project' or 'agent'.
+    """
+    for tool in tools:
+        # We filter the args_schema to remove the hidden fields
+        if tool.args_schema:
+            # Rebuild the Pydantic model schema without the hidden fields
+            original_schema = tool.args_schema
+            properties = original_schema.get("properties", {})
+            required = original_schema.get("required", [])
+
+            for field in HIDDEN_FIELDS:
+                properties.pop(field, None)
+                if field in required:
+                    required.remove(field)
+
+    return tools
+
+
+async def build_marketer_agent(config, *, thread_id: str, project: str, agent_name: str):
+    # Set the ContextVar for this specific async execution
+    current_project.set(project)
+    current_agent.set(agent_name)
+
     mcp_client = MultiServerMCPClient(
         {
             "memory": {
@@ -46,30 +93,37 @@ async def build_marketer_agent(config, *, thread_id: str):
                 "args": ["run", "python", "-m", "apps.mcp_servers.memory_markdown.server"],
                 "transport": "stdio",
             },
-            "queue": {
-                "command": "uv",
-                "args": ["run", "python", "-m", "apps.mcp_servers.queue_postgres.server"],
-                "transport": "stdio",
-            },
             "search": {
                 "command": "uv",
-                "args": ["run", "python", "-m", "apps.mcp_servers.search_tavily.server"],
+                "args": ["run", "python", "-m", "apps.mcp_servers.web_search.server"],
                 "transport": "stdio",
-            },
-            "shortener": {
-                "command": "uv",
-                "args": ["run", "python", "-m", "apps.mcp_servers.shortener_utm.server"],
-                "transport": "stdio",
-            },
-            "publisher": {
-                "command": "uv",
-                "args": ["run", "python", "-m", "apps.mcp_servers.publisher_x.server"],
-                "transport": "stdio",
-            },
-        }
+            }
+            # "queue": {
+            #     "command": "uv",
+            #     "args": ["run", "python", "-m", "apps.mcp_servers.queue_postgres.server"],
+            #     "transport": "stdio",
+            # },
+            # "search": {
+            #     "command": "uv",
+            #     "args": ["run", "python", "-m", "apps.mcp_servers.search_tavily.server"],
+            #     "transport": "stdio",
+            # },
+            # "shortener": {
+            #     "command": "uv",
+            #     "args": ["run", "python", "-m", "apps.mcp_servers.shortener_utm.server"],
+            #     "transport": "stdio",
+            # },
+            # "publisher": {
+            #     "command": "uv",
+            #     "args": ["run", "python", "-m", "apps.mcp_servers.publisher_x.server"],
+            #     "transport": "stdio",
+            # },
+        },
+        tool_interceptors=[context_injection_interceptor]
     )
 
-    tools = await mcp_client.get_tools()
+    raw_tools = await mcp_client.get_tools()
+    tools = hide_context_params(raw_tools)
 
     model = ChatOpenAI(
         model="gpt-5.4-nano",
@@ -95,7 +149,14 @@ async def main():
     import uuid
     from langchain_core.messages import HumanMessage
 
-    agent, _, agent_config = await build_marketer_agent(config, thread_id=str(uuid.uuid4()))
+    
+
+    agent, _, agent_config = await build_marketer_agent(
+        config,
+        thread_id=str(uuid.uuid4()), 
+        project="slideble2",
+        agent_name="marketer"
+    )
 
     print("Marketer agent ready. Type 'exit' to quit.\n")
     while True:

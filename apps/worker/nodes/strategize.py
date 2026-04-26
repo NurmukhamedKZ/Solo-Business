@@ -31,8 +31,7 @@ async def _invoke_llm(memory_full: str, research: list[dict]):
     msg = HumanMessage(
         content=(
             f"## MEMORY\n{memory_full}\n\n"
-            f"## RESEARCH ({len(research)} items)\n"
-            + "\n".join(f"- {r.get('title', '')}: {r.get('url', '')}" for r in research[:5])
+            f"## RESEARCH ({research} items)\n"
         )
     )
     return await _llm().ainvoke([SystemMessage(content=_SYSTEM), msg])

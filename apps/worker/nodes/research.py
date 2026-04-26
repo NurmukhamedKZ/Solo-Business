@@ -1,6 +1,11 @@
 import os
 from datetime import date
 
+from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_openai import ChatOpenAI
+from langchain.agents import create_agent
+from langchain_mcp_adapters.client import MultiServerMCPClient
+
 from sqlalchemy.ext.asyncio import AsyncSession
 from tavily import AsyncTavilyClient
 
@@ -9,16 +14,40 @@ from apps.shared.db.session import _get_factory
 from apps.worker.mcp_client import MemoryStore, SearchService
 from apps.worker.state import MarketerState
 
+_QUERY_SYSTEM = """You are a research assistant for a content marketer.
+Given the project memory, web tools, and any CEO inputs, find fresh, relevant content ideas for today's post.
+Output the research content such that the next llm will generate the ideas for the post.
 
-def _derive_query(memory_full: str, ceo_inputs: list[str]) -> str:
-    pillars = ""
-    for line in memory_full.splitlines():
-        if line.strip().lower().startswith("- pillars"):
-            pillars = line.split(":", 1)[1].strip() if ":" in line else ""
-            break
-    latest = ceo_inputs[-1] if ceo_inputs else ""
-    base = pillars or "trends in education technology"
-    return f"{base} {latest}".strip()
+Your task is research"""
+
+
+async def _research_ainvoke(memory_full: str, ceo_inputs: list[str]) -> str:
+    llm = ChatOpenAI(model="gpt-4o-mini", api_key=os.getenv("OPENAI_API_KEY"), temperature=0.3)
+
+    mcp_client = MultiServerMCPClient(
+        {
+            "search": {
+                "command": "uv",
+                "args": ["run", "python", "-m", "apps.mcp_servers.web_search.server"],
+                "transport": "stdio",
+            }
+        }
+    )
+
+    tools = await mcp_client.get_tools()
+
+    agent = create_agent(
+        model=llm,
+        tools=tools,
+        system_prompt=_QUERY_SYSTEM
+    )
+    human_content = f"## Project Memory\n{memory_full}"
+    if ceo_inputs:
+        human_content += f"\n\n## Latest CEO Input\n{ceo_inputs[-1]}"
+
+    print("HUMAN_CONTENT:", human_content)
+    resp = await agent.ainvoke({"messages":[HumanMessage(content=human_content)]})
+    return resp["messages"][-1].content.strip().strip('"').strip("'")
 
 
 async def research_node(
@@ -26,19 +55,12 @@ async def research_node(
     *,
     db_session: AsyncSession | None = None,
 ) -> dict:
-    query = _derive_query(state.get("memory_full", ""), state.get("ceo_inputs", []))
-    api_key = get_settings().tavily_api_key or os.getenv("TAVILI_API_KEY")
-    svc = SearchService(client=AsyncTavilyClient(api_key=api_key))
-
-    if db_session is not None:
-        results = await svc.search_dedup(db_session, project_id=state["project_id"], query=query)
-    else:
-        async with _get_factory()() as s:
-            results = await svc.search_dedup(s, project_id=state["project_id"], query=query)
+    results = await _research_ainvoke(state.get("memory_full", ""), state.get("ceo_inputs", []))
+    results = [results]
 
     if results:
         store = MemoryStore(data_dir=get_settings().data_dir)
-        bullet = f"- {date.today().isoformat()} q={query!r}: {len(results)} new sources"
+        bullet = f"- {date.today().isoformat()} {len(results)} new sources"
         store.append_section(state["project_slug"], "marketer", "Research Notes", bullet)
 
     return {"research": results}

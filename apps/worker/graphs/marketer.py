@@ -69,6 +69,7 @@ async def run_marketer_for_project(*, project_slug: str, target_url: str) -> UUI
     except Exception as e:
         status = "failed"
         error_msg = str(e)
+        print(e)
 
     async with _get_factory()() as session:
         r = await session.get(AgentRun, run.id)
