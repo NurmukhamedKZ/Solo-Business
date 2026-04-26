@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Response, status
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from sqlalchemy import select
 
 from apps.dashboard.api.auth import (
@@ -20,6 +20,13 @@ class AuthBody(BaseModel):
     email: str
     password: str
 
+    @field_validator("password")
+    @classmethod
+    def password_min_length(cls, v: str) -> str:
+        if len(v) < 8:
+            raise ValueError("password must be at least 8 characters")
+        return v
+
 
 def _set_cookie(response: Response, token: str) -> None:
     response.set_cookie(
@@ -27,6 +34,7 @@ def _set_cookie(response: Response, token: str) -> None:
         value=token,
         httponly=True,
         samesite="lax",
+        secure=False,  # set to True in production (requires HTTPS)
         max_age=get_settings().jwt_expire_days * 86400,
         path="/",
     )
