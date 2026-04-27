@@ -1,17 +1,15 @@
 import os
-from datetime import date
+import re
 
-from langchain_core.messages import HumanMessage, SystemMessage, AIMessage, ToolMessage
+from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 from langchain_openai import ChatOpenAI
 from langchain.agents import create_agent
 from langchain_mcp_adapters.client import MultiServerMCPClient
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from tavily import AsyncTavilyClient
 
-from apps.shared.config import get_settings
 from apps.shared.db.session import _get_factory
-from apps.worker.mcp_client import MemoryStore, SearchService
+from apps.worker.mcp_client import SearchService
 from apps.worker.state import MarketerState
 
 _QUERY_SYSTEM = """You are a research assistant for a content marketer.
@@ -22,7 +20,7 @@ Your task is research"""
 
 
 async def _research_ainvoke(memory_full: str, ceo_inputs: list[str]) -> str:
-    llm = ChatOpenAI(model="gpt-4o-mini", api_key=os.getenv("OPENAI_API_KEY"), temperature=0.3)
+    llm = ChatOpenAI(model="gpt-5.4-mini", api_key=os.getenv("OPENAI_API_KEY"), temperature=0.3)
 
     mcp_client = MultiServerMCPClient(
         {
@@ -57,16 +55,12 @@ async def research_node(
 ) -> dict:
     results = await _research_ainvoke(state.get("memory_full", ""), state.get("ceo_inputs", []))
     text = results[-1].content.strip().strip('"').strip("'")
+    queries = []
     for message in results:
         if isinstance(message, ToolMessage):
-            message.content
-            pass  # reserved for future ToolMessage handling
-
-
-
-    if results:
-        store = MemoryStore(data_dir=get_settings().data_dir)
-        bullet = f"- {date.today().isoformat()} {len(results)-2}"
-        store.append_section(state["project_slug"], "marketer", "Research Notes", bullet)
+            if match := re.search(r"Search results for: (.*)\n", message.content):
+                query = match.group(1)
+                print(f"Extracted Query: {query}")
+                queries.append(query)
 
     return {"research": [text]}
