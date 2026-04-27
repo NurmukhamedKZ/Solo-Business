@@ -1,120 +1,104 @@
-import re
-from pathlib import Path
+"""Memory MCP server — PostgreSQL backed.
+
+Tools:
+  get_memory(project_slug)                              → str
+  save_memory(project_slug, content)                    → {"ok": True}
+  get_decisions(project_slug, limit)                    → list[dict]
+  append_decision(project_slug, topic, decision, reason) → {"ok": True}
+"""
+import asyncio
 
 from fastmcp import FastMCP
+from sqlalchemy import select
 
-from apps.shared.config import get_settings
+from apps.shared.db.memory_service import (
+    append_decision as db_append_decision,
+    get_decisions as db_get_decisions,
+    get_memory as db_get_memory,
+    upsert_memory,
+)
+from apps.shared.db.models import Project
+from apps.shared.db.session import _get_factory
 
-
-class SectionNotFoundError(Exception):
-    pass
-
-
-_HEADING_RE = re.compile(r"^##\s+(.+?)\s*$", re.MULTILINE)
-
-
-class MemoryStore:
-    """Filesystem-backed markdown memory store with H2 sections."""
-
-    def __init__(self, data_dir: Path):
-        self.data_dir = data_dir
-
-    def _path(self, project: str, agent: str) -> Path:
-        return self.data_dir / "projects" / project / f"{agent}.md"
-
-    def _ensure_file(self, project: str, agent: str) -> Path:
-        p = self._path(project, agent)
-        p.parent.mkdir(parents=True, exist_ok=True)
-        if not p.exists():
-            p.write_text(f"# {agent.title()} Memory: {project}\n")
-        return p
-
-    def read_full(self, project: str, agent: str) -> str:
-        return self._ensure_file(project, agent).read_text()
-
-    def _split_sections(self, text: str) -> list[tuple[str | None, str]]:
-        """Return list of (section_name_or_None, body_including_heading)."""
-        positions = [(m.start(), m.group(1)) for m in _HEADING_RE.finditer(text)]
-        if not positions:
-            return [(None, text)]
-        out: list[tuple[str | None, str]] = []
-        if positions[0][0] > 0:
-            out.append((None, text[: positions[0][0]]))
-        for i, (start, name) in enumerate(positions):
-            end = positions[i + 1][0] if i + 1 < len(positions) else len(text)
-            out.append((name, text[start:end]))
-        return out
-
-    def read_section(self, project: str, agent: str, section: str) -> str:
-        text = self.read_full(project, agent)
-        for name, body in self._split_sections(text):
-            if name == section:
-                # Strip the heading line itself
-                return body.split("\n", 1)[1] if "\n" in body else ""
-        raise SectionNotFoundError(f"Section {section!r} not in {project}/{agent}.md")
-
-    def write_section(self, project: str, agent: str, section: str, content: str) -> None:
-        # NOTE: mtime-based conflict detection deferred to Plan 2 — Plan 1 uses a
-        # single cron job with no concurrent writers.
-        text = self.read_full(project, agent)
-        sections = self._split_sections(text)
-        new_block = f"## {section}\n{content if content.endswith('\n') else content + '\n'}"
-        replaced = False
-        rebuilt: list[str] = []
-        for name, body in sections:
-            if name == section:
-                rebuilt.append(new_block)
-                replaced = True
-            else:
-                rebuilt.append(body)
-        if not replaced:
-            rebuilt.append(new_block)
-        out = "".join(rebuilt)
-        if not out.endswith("\n"):
-            out += "\n"
-        self._path(project, agent).write_text(out)
-
-    def append_section(self, project: str, agent: str, section: str, line: str) -> None:
-        try:
-            existing = self.read_section(project, agent, section)
-        except SectionNotFoundError:
-            existing = ""
-        line_with_nl = line if line.endswith("\n") else line + "\n"
-        self.write_section(project, agent, section, existing + line_with_nl)
+mcp = FastMCP("memory-postgres")
 
 
-# FastMCP exposure
-mcp = FastMCP("memory-markdown")
-
-
-def _store() -> MemoryStore:
-    return MemoryStore(data_dir=get_settings().data_dir)
+def _run(coro):
+    return asyncio.get_event_loop().run_until_complete(coro)
 
 
 @mcp.tool
-def read_section(project: str, agent: str, section: str) -> str:
-    """Read content of an H2 section. Raises if missing."""
-    return _store().read_section(project, agent, section)
+def get_memory(project_slug: str) -> str:
+    """Return the full memory content for a project."""
+    async def _inner():
+        async with _get_factory()() as session:
+            pid = (
+                await session.execute(select(Project.id).where(Project.slug == project_slug))
+            ).scalar_one_or_none()
+            if pid is None:
+                return ""
+            row = await db_get_memory(session, pid)
+            return row.content if row else ""
+    return _run(_inner())
 
 
 @mcp.tool
-def write_section(project: str, agent: str, section: str, content: str) -> dict:
-    """Replace section content (creates section if missing)."""
-    _store().write_section(project, agent, section, content)
+def save_memory(project_slug: str, content: str) -> dict:
+    """Replace the full memory content for a project."""
+    async def _inner():
+        async with _get_factory()() as session:
+            pid = (
+                await session.execute(select(Project.id).where(Project.slug == project_slug))
+            ).scalar_one_or_none()
+            if pid is None:
+                raise ValueError(f"Project {project_slug!r} not found")
+            await upsert_memory(session, pid, content=content)
+            await session.commit()
+    _run(_inner())
     return {"ok": True}
 
 
 @mcp.tool
-def append_section(project: str, agent: str, section: str, line: str) -> dict:
-    """Append a single line to a section (creates section if missing)."""
-    _store().append_section(project, agent, section, line)
-    return {"ok": True}
+def get_decisions(project_slug: str, limit: int = 20) -> list[dict]:
+    """Return recent decisions for a project."""
+    async def _inner():
+        async with _get_factory()() as session:
+            pid = (
+                await session.execute(select(Project.id).where(Project.slug == project_slug))
+            ).scalar_one_or_none()
+            if pid is None:
+                return []
+            rows = await db_get_decisions(session, pid, limit=limit)
+            return [
+                {
+                    "topic": r.topic,
+                    "decision": r.decision,
+                    "reason": r.reason,
+                    "created_at": r.created_at.isoformat() if r.created_at else None,
+                }
+                for r in rows
+            ]
+    return _run(_inner())
 
 
 @mcp.tool
-def read_full(project: str, agent: str) -> str:
-    """Return the entire file contents."""
-    return _store().read_full(project, agent)
+def append_decision(
+    project_slug: str, topic: str, decision: str, reason: str = ""
+) -> dict:
+    """Record an approve or reject decision."""
+    async def _inner():
+        async with _get_factory()() as session:
+            pid = (
+                await session.execute(select(Project.id).where(Project.slug == project_slug))
+            ).scalar_one_or_none()
+            if pid is None:
+                raise ValueError(f"Project {project_slug!r} not found")
+            await db_append_decision(
+                session, pid, topic=topic, decision=decision, reason=reason or None
+            )
+            await session.commit()
+    _run(_inner())
+    return {"ok": True}
 
 
 if __name__ == "__main__":
