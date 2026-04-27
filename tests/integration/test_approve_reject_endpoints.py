@@ -1,6 +1,5 @@
 import asyncio
 from datetime import UTC, datetime
-from pathlib import Path
 from unittest.mock import AsyncMock, patch
 from uuid import UUID, uuid4
 
@@ -69,6 +68,7 @@ async def test_approve_with_edits_stores_edited_content(authed_client, pending_d
 
 async def test_reject_writes_decision_log_row(authed_client, pending_draft, session):
     from sqlalchemy import select
+
     from apps.shared.db.models import DecisionLog
 
     draft, project = pending_draft

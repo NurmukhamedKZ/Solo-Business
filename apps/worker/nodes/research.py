@@ -1,15 +1,12 @@
 import os
 import re
 
-from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
-from langchain_openai import ChatOpenAI
 from langchain.agents import create_agent
+from langchain_core.messages import HumanMessage, ToolMessage
 from langchain_mcp_adapters.client import MultiServerMCPClient
-
+from langchain_openai import ChatOpenAI
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from apps.shared.db.session import _get_factory
-from apps.worker.mcp_client import SearchService
 from apps.worker.state import MarketerState
 
 _QUERY_SYSTEM = """You are a research assistant for a content marketer.

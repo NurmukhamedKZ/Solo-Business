@@ -10,8 +10,8 @@ from apps.shared.db.memory_service import append_decision
 from apps.shared.db.models import Draft, Project, User
 from apps.shared.db.session import _get_factory
 from apps.worker.graphs.publish import publish_approved_draft
-from apps.worker.mcp_client import list_pending
 from apps.worker.mcp_client import approve as approve_db
+from apps.worker.mcp_client import list_pending
 from apps.worker.mcp_client import reject as reject_db
 
 router = APIRouter(prefix="/api/projects/{slug}", dependencies=[Depends(require_user)])

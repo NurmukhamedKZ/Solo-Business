@@ -3,7 +3,7 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from apps.shared.db.models import Project, User
+from apps.shared.db.models import Project
 
 
 @pytest.fixture

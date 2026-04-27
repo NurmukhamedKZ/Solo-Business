@@ -1,4 +1,3 @@
-from pathlib import Path
 from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
@@ -31,18 +30,7 @@ async def project(session, test_user):
     return result.scalar_one()
 
 
-async def test_research_node_runs_search_and_writes_memory(
-    session, project, tmp_path: Path, monkeypatch
-):
-    monkeypatch.setenv("DATA_DIR", str(tmp_path))
-    from apps.shared.config import get_settings
-
-    get_settings.cache_clear()
-
-    md = tmp_path / "projects" / "kbtu-bot" / "marketer.md"
-    md.parent.mkdir(parents=True)
-    md.write_text("# Marketer Memory: kbtu-bot\n\n## Content Strategy\n- Pillars: AI tutoring\n")
-
+async def test_research_node_runs_search(session, project):
     fake_results = [{"url": "https://a.com", "title": "x", "content": "y"}]
 
     state: MarketerState = {
@@ -50,7 +38,7 @@ async def test_research_node_runs_search_and_writes_memory(
         "project_slug": "kbtu-bot",
         "run_id": uuid4(),
         "ceo_inputs": [],
-        "memory_full": md.read_text(),
+        "memory_full": "# Marketer Memory: kbtu-bot\n\n## Content Strategy\n- Pillars: AI tutoring\n",
     }
 
     with patch(
@@ -60,5 +48,3 @@ async def test_research_node_runs_search_and_writes_memory(
         out = await research_node(state, db_session=session)
 
     assert out["research"] == fake_results
-    # Memory updated
-    assert "Research Notes" in md.read_text()

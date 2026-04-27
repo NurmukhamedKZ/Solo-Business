@@ -5,7 +5,6 @@ Usage:
 """
 import asyncio
 import re
-from pathlib import Path
 
 from sqlalchemy import select
 
