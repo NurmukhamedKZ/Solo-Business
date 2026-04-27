@@ -1,4 +1,3 @@
-from datetime import date
 from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
@@ -7,11 +6,11 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from apps.dashboard.api.auth import require_user
-from apps.shared.config import get_settings
+from apps.shared.db.memory_service import append_decision
 from apps.shared.db.models import Draft, Project, User
 from apps.shared.db.session import _get_factory
 from apps.worker.graphs.publish import publish_approved_draft
-from apps.worker.mcp_client import MemoryStore, list_pending
+from apps.worker.mcp_client import list_pending
 from apps.worker.mcp_client import approve as approve_db
 from apps.worker.mcp_client import reject as reject_db
 
@@ -77,12 +76,17 @@ async def reject_draft(
     slug: str, draft_id: UUID, body: RejectBody, user: User = Depends(require_user)
 ) -> dict:
     async with _get_factory()() as session:
-        await _get_project(session, slug, user.id)
+        proj = await _get_project(session, slug, user.id)
         await reject_db(session, draft_id, reason=body.reason)
         d = await session.get(Draft, draft_id)
         topic = d.topic if d else "(unknown)"
-
-    store = MemoryStore(data_dir=get_settings().data_dir)
-    line = f"- {date.today().isoformat()} REJECT [{slug}]: {topic}: {body.reason}"
-    store.append_section(slug, "marketer", "Decisions Log", line)
+        await append_decision(
+            session,
+            proj.id,
+            draft_id=draft_id,
+            topic=topic,
+            decision="rejected",
+            reason=body.reason,
+        )
+        await session.commit()
     return {"ok": True, "draft_id": str(draft_id)}

@@ -1,7 +1,7 @@
 import os
 from datetime import date
 
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.messages import HumanMessage, SystemMessage, AIMessage, ToolMessage
 from langchain_openai import ChatOpenAI
 from langchain.agents import create_agent
 from langchain_mcp_adapters.client import MultiServerMCPClient
@@ -47,7 +47,7 @@ async def _research_ainvoke(memory_full: str, ceo_inputs: list[str]) -> str:
 
     print("HUMAN_CONTENT:", human_content)
     resp = await agent.ainvoke({"messages":[HumanMessage(content=human_content)]})
-    return resp["messages"][-1].content.strip().strip('"').strip("'")
+    return resp["messages"]
 
 
 async def research_node(
@@ -56,11 +56,17 @@ async def research_node(
     db_session: AsyncSession | None = None,
 ) -> dict:
     results = await _research_ainvoke(state.get("memory_full", ""), state.get("ceo_inputs", []))
-    results = [results]
+    text = results[-1].content.strip().strip('"').strip("'")
+    for message in results:
+        if isinstance(message, ToolMessage):
+            message.content
+            pass  # reserved for future ToolMessage handling
+
+
 
     if results:
         store = MemoryStore(data_dir=get_settings().data_dir)
-        bullet = f"- {date.today().isoformat()} {len(results)} new sources"
+        bullet = f"- {date.today().isoformat()} {len(results)-2}"
         store.append_section(state["project_slug"], "marketer", "Research Notes", bullet)
 
-    return {"research": results}
+    return {"research": [text]}

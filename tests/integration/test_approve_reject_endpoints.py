@@ -11,11 +11,7 @@ from apps.shared.db.models import AgentRun, Draft, Project
 
 
 @pytest.fixture
-async def pending_draft(session, authed_client, tmp_path, monkeypatch):
-    monkeypatch.setenv("DATA_DIR", str(tmp_path))
-    from apps.shared.config import get_settings
-
-    get_settings.cache_clear()
+async def pending_draft(session, authed_client):
     me = (await authed_client.get("/api/auth/me")).json()
     user_id = UUID(me["id"])
     slug = f"kbtu-{uuid4().hex[:4]}"
@@ -38,20 +34,20 @@ async def pending_draft(session, authed_client, tmp_path, monkeypatch):
         run_id=r.id,
         channel="x",
         status="pending",
-        topic="t",
+        topic="Test topic",
         content={"body": "hello"},
     )
     session.add(d)
-    await session.commit()
-    return d, p.slug
+    await session.flush()
+    return d, p
 
 
 async def test_approve_marks_approved_and_schedules_publish(authed_client, pending_draft):
-    draft, slug = pending_draft
+    draft, project = pending_draft
     fake_publish = AsyncMock(return_value="tweet-1")
     with patch("apps.dashboard.api.drafts.publish_approved_draft", fake_publish):
         r = await authed_client.post(
-            f"/api/projects/{slug}/drafts/{draft.id}/approve",
+            f"/api/projects/{project.slug}/drafts/{draft.id}/approve",
             json={},
         )
     assert r.status_code == 200
@@ -60,10 +56,10 @@ async def test_approve_marks_approved_and_schedules_publish(authed_client, pendi
 
 
 async def test_approve_with_edits_stores_edited_content(authed_client, pending_draft, session):
-    draft, slug = pending_draft
+    draft, project = pending_draft
     with patch("apps.dashboard.api.drafts.publish_approved_draft", AsyncMock(return_value="t")):
         r = await authed_client.post(
-            f"/api/projects/{slug}/drafts/{draft.id}/approve",
+            f"/api/projects/{project.slug}/drafts/{draft.id}/approve",
             json={"edited_content": {"body": "edited body"}},
         )
     assert r.status_code == 200
@@ -71,17 +67,22 @@ async def test_approve_with_edits_stores_edited_content(authed_client, pending_d
     assert fresh.edited_content == {"body": "edited body"}
 
 
-async def test_reject_writes_decisions_log(authed_client, pending_draft, tmp_path: Path):
-    draft, slug = pending_draft
-    md = tmp_path / "projects" / slug / "marketer.md"
-    md.parent.mkdir(parents=True, exist_ok=True)
-    md.write_text(f"# Marketer Memory: {slug}\n\n## Decisions Log\n")
+async def test_reject_writes_decision_log_row(authed_client, pending_draft, session):
+    from sqlalchemy import select
+    from apps.shared.db.models import DecisionLog
 
+    draft, project = pending_draft
     r = await authed_client.post(
-        f"/api/projects/{slug}/drafts/{draft.id}/reject",
+        f"/api/projects/{project.slug}/drafts/{draft.id}/reject",
         json={"reason": "too formal"},
     )
     assert r.status_code == 200
-    text = md.read_text()
-    assert "REJECT" in text
-    assert "too formal" in text
+    rows = (
+        await session.execute(
+            select(DecisionLog).where(DecisionLog.project_id == project.id)
+        )
+    ).scalars().all()
+    assert len(rows) == 1
+    assert rows[0].decision == "rejected"
+    assert rows[0].reason == "too formal"
+    assert rows[0].topic == "Test topic"
